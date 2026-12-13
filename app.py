@@ -141,6 +141,32 @@ def _initial_live_rows() -> list[dict[str, Any]]:
     base_ts = datetime(2026, 12, 13, 12, 0, 0, tzinfo=IST)
     return [
         {
+            "timestamp": base_ts - timedelta(seconds=10),
+            "session_id": "live_check",
+            "zone1_temp_C": 110.5,
+            "zone2_temp_C": 43.5,
+            "zone3_temp_C": 73.0,
+            "status_flags": "OK",
+            "knob_upper": 0.50,
+            "knob_middle": 0.50,
+            "knob_lower": 0.50,
+            "supply_voltage_V": 235.0,
+            "machine_state": "production",
+        },
+        {
+            "timestamp": base_ts - timedelta(seconds=5),
+            "session_id": "live_check",
+            "zone1_temp_C": 111.5,
+            "zone2_temp_C": 44.0,
+            "zone3_temp_C": 73.5,
+            "status_flags": "OK",
+            "knob_upper": 0.50,
+            "knob_middle": 0.50,
+            "knob_lower": 0.50,
+            "supply_voltage_V": 235.0,
+            "machine_state": "production",
+        },
+        {
             "timestamp": base_ts,
             "session_id": "live_check",
             "zone1_temp_C": 112.0,
@@ -152,7 +178,7 @@ def _initial_live_rows() -> list[dict[str, Any]]:
             "knob_lower": 0.50,
             "supply_voltage_V": 235.0,
             "machine_state": "production",
-        }
+        },
     ]
 
 
@@ -310,7 +336,12 @@ def _build_scada_chart(
         paper_bgcolor="#09172e",
         plot_bgcolor="#061224",
         font={"color": "#cbd5e1", "size": 11},
-        xaxis={"gridcolor": "#142c52", "zerolinecolor": "#1d3d70", "title": "Time"},
+        xaxis={
+            "gridcolor": "#142c52",
+            "zerolinecolor": "#1d3d70",
+            "title": "Time",
+            "tickformat": "%H:%M:%S",
+        },
         yaxis={"gridcolor": "#142c52", "zerolinecolor": "#1d3d70", "title": "Temp (°C)"},
         height=275,
         margin={"l": 40, "r": 16, "t": 42, "b": 30},
@@ -466,7 +497,7 @@ def _render_scada_workspace(
         with g_top2:
             st.markdown(
                 render_circular_gauge_card(
-                    title="Predicted Chapati Quality",
+                    title="Chapati Quality",
                     subtitle="Random Forest",
                     center_primary=latest_quality,
                     center_secondary=f"{latest_conf:.0f}% Likely",
@@ -495,7 +526,7 @@ def _render_scada_workspace(
         with g_bot2:
             st.markdown(
                 render_circular_gauge_card(
-                    title="Machine Pattern Check",
+                    title="Pattern Check",
                     subtitle="Isolation Forest",
                     center_primary=ml_label,
                     center_secondary=ml_sub,

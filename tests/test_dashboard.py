@@ -183,8 +183,8 @@ def test_dashboard_live_single_reading_scada_default():
     assert "monitoring" in rendered_lower
     assert "zone 1 temperature" in rendered_lower
     assert "zone 2 temperature" in rendered_lower
-    assert "predicted chapati quality" in rendered_lower
-    assert "machine pattern check" in rendered_lower
+    assert "chapati quality" in rendered_lower
+    assert "pattern check" in rendered_lower
     assert "machine status indicators" in rendered_lower
     assert "warning & burning alert feed" in rendered_lower
     assert "good" in rendered_lower

@@ -31,7 +31,7 @@ SCADA_DARK_CSS: str = """
 }
 
 .block-container {
-    padding-top: 1.1rem;
+    padding-top: 3.4rem;
     padding-bottom: 1.5rem;
     max-width: 1460px;
 }
@@ -99,13 +99,15 @@ SCADA_DARK_CSS: str = """
     background: linear-gradient(90deg, #102a52 0%, #0c2142 100%);
     border-bottom: 1px solid #1d447d;
     padding: 7px 12px;
-    font-size: 0.83rem;
+    font-size: 0.79rem;
     font-weight: 600;
     color: #bae6fd;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
+    white-space: nowrap;
 }
 
 .scada-card-body {
