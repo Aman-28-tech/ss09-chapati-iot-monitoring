@@ -16,7 +16,7 @@ WORKDIR /app
 COPY requirements.txt pyproject.toml ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-COPY app.py README.md "Major_Project_Report.docx" "session_04 (1).csv" ./
+COPY ["app.py", "README.md", "Major_Project_Report.docx", "session_04 (1).csv", "./"]
 COPY .streamlit ./.streamlit
 COPY src ./src
 COPY data ./data
