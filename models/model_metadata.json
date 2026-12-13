@@ -1,0 +1,56 @@
+{
+  "max_cpu_cores": 2,
+  "if_features": [
+    "zone1_temp_C",
+    "zone2_temp_C",
+    "zone1_rate_C_per_min",
+    "zone2_rate_C_per_min",
+    "zone1_abs_step_C",
+    "zone2_abs_step_C",
+    "zone1_roll_std_6",
+    "zone2_roll_std_6",
+    "zone_diff_1_2"
+  ],
+  "if_feature_medians": {
+    "zone1_temp_C": 120.0,
+    "zone2_temp_C": 47.0,
+    "zone1_rate_C_per_min": 3.0,
+    "zone2_rate_C_per_min": 0.0,
+    "zone1_abs_step_C": 0.5,
+    "zone2_abs_step_C": 0.25,
+    "zone1_roll_std_6": 0.49738212681258576,
+    "zone2_roll_std_6": 0.3293380091817843,
+    "zone_diff_1_2": 73.25
+  },
+  "rf_features": [
+    "zone1_temp_C",
+    "zone2_temp_C",
+    "zone3_temp_C",
+    "zone1_rate_C_per_min",
+    "zone2_rate_C_per_min",
+    "zone3_rate_C_per_min",
+    "knob_upper",
+    "knob_middle",
+    "knob_lower",
+    "supply_voltage_V"
+  ],
+  "rf_feature_medians": {
+    "zone1_temp_C": 116.875,
+    "zone2_temp_C": 56.25,
+    "zone3_temp_C": 77.25,
+    "zone1_rate_C_per_min": 0.8354999999999999,
+    "zone2_rate_C_per_min": 0.7415,
+    "zone3_rate_C_per_min": 0.6755,
+    "knob_upper": 0.61,
+    "knob_middle": 0.59,
+    "knob_lower": 0.53,
+    "supply_voltage_V": 233.3
+  },
+  "quality_classes": [
+    "Good",
+    "Pale",
+    "Slightly burnt",
+    "Burnt",
+    "Dropped"
+  ]
+}

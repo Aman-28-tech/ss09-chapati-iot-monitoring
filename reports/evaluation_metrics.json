@@ -1,0 +1,172 @@
+{
+  "cpu_limit": {
+    "max_cores": 2,
+    "env_vars": {
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "2",
+      "MKL_NUM_THREADS": "2",
+      "VECLIB_MAXIMUM_THREADS": "2",
+      "NUMEXPR_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "2"
+    }
+  },
+  "isolation_forest": {
+    "roc_auc": 0.9481597222222222,
+    "normal_flagged_rate": 0.0375,
+    "anomaly_flagged_rate": 0.6883333333333334,
+    "normal_mean_score": 0.1628841304256398,
+    "anomaly_mean_score": -0.02422590429383454,
+    "session_breakdown": {
+      "session_03": {
+        "total_rows": 180,
+        "true_anomaly_rows": 0,
+        "flagged_anomalies": 9,
+        "flagged_rate": 0.05,
+        "mean_score": 0.1685086887914323
+      },
+      "session_05": {
+        "total_rows": 165,
+        "true_anomaly_rows": 150,
+        "flagged_anomalies": 37,
+        "flagged_rate": 0.22424242424242424,
+        "mean_score": 0.05198886884536269
+      },
+      "session_06": {
+        "total_rows": 165,
+        "true_anomaly_rows": 150,
+        "flagged_anomalies": 87,
+        "flagged_rate": 0.5272727272727272,
+        "mean_score": 0.0036015621575343016
+      },
+      "session_07": {
+        "total_rows": 165,
+        "true_anomaly_rows": 150,
+        "flagged_anomalies": 144,
+        "flagged_rate": 0.8727272727272727,
+        "mean_score": -0.00892631346466267
+      },
+      "session_08": {
+        "total_rows": 165,
+        "true_anomaly_rows": 150,
+        "flagged_anomalies": 145,
+        "flagged_rate": 0.8787878787878788,
+        "mean_score": -0.08166360394190096
+      }
+    },
+    "session_04_summary": {
+      "total_rows": 165,
+      "flagged_anomalies": 123,
+      "flagged_rate": 0.7454545454545455,
+      "mean_score": -0.034272328703684865
+    }
+  },
+  "random_forest": {
+    "accuracy": 0.9966666666666667,
+    "macro_f1": 0.9966635630761898,
+    "weighted_f1": 0.9966635630761896,
+    "baseline_accuracy": 0.2,
+    "baseline_macro_f1": 0.06666666666666667,
+    "train_days": [
+      "day_01",
+      "day_02",
+      "day_03",
+      "day_04",
+      "day_05"
+    ],
+    "test_days": [
+      "day_06",
+      "day_07",
+      "day_08"
+    ],
+    "per_class_metrics": {
+      "Good": {
+        "precision": 0.994475138121547,
+        "recall": 1.0,
+        "f1": 0.997229916897507,
+        "support": 180
+      },
+      "Pale": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 180
+      },
+      "Slightly burnt": {
+        "precision": 0.994413407821229,
+        "recall": 0.9888888888888889,
+        "f1": 0.9916434540389972,
+        "support": 180
+      },
+      "Burnt": {
+        "precision": 0.9944444444444445,
+        "recall": 0.9944444444444445,
+        "f1": 0.9944444444444445,
+        "support": 180
+      },
+      "Dropped": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 180
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Good",
+        "Pale",
+        "Slightly burnt",
+        "Burnt",
+        "Dropped"
+      ],
+      "matrix": [
+        [
+          180,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          180,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          178,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          179,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          180
+        ]
+      ]
+    },
+    "feature_importances": {
+      "zone1_temp_C": 0.23789218576820603,
+      "zone2_temp_C": 0.20716454784773386,
+      "zone3_temp_C": 0.1491764481564058,
+      "zone1_rate_C_per_min": 0.038003932311363633,
+      "zone2_rate_C_per_min": 0.03983435361495395,
+      "zone3_rate_C_per_min": 0.01945773260044925,
+      "knob_upper": 0.08102345370139513,
+      "knob_middle": 0.10221708579522047,
+      "knob_lower": 0.03962612765865266,
+      "supply_voltage_V": 0.08560413254561915
+    }
+  }
+}
