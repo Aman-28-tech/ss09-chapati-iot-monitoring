@@ -1,0 +1,1097 @@
+% =================================================================
+% NIT Jalandhar B.Tech Major Project Report
+% IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine
+% for Consistent Chapati Quality (Sunshine Industries SS09 SLIM)
+% =================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=1.1in,right=0.9in,top=0.88in,bottom=0.88in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% -----------------------------------------------------------------
+% Palette (Aligned with NITJ Project Presentation & SCADA UI)
+% -----------------------------------------------------------------
+\definecolor{nitNavy}{RGB}{19, 41, 75}
+\definecolor{nitBlue}{RGB}{29, 78, 137}
+\definecolor{nitLightBlue}{RGB}{234, 242, 252}
+\definecolor{nitTeal}{RGB}{22, 128, 108}
+\definecolor{nitLightTeal}{RGB}{232, 247, 243}
+\definecolor{nitOrange}{RGB}{194, 82, 25}
+\definecolor{nitLightOrange}{RGB}{254, 242, 232}
+\definecolor{nitRed}{RGB}{180, 28, 28}
+\definecolor{nitLightRed}{RGB}{254, 242, 242}
+\definecolor{nitGreen}{RGB}{21, 128, 61}
+\definecolor{nitSlate}{RGB}{51, 65, 85}
+\definecolor{nitMuted}{RGB}{100, 116, 139}
+\definecolor{nitBorder}{RGB}{203, 213, 225}
+\definecolor{nitBg}{RGB}{248, 250, 252}
+
+% -----------------------------------------------------------------
+% Typography, Headings, Headers & Footers
+% -----------------------------------------------------------------
+\setstretch{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{nitNavy}}
+  {\chaptertitlename\ \thechapter}
+  {10pt}
+  {\Huge\color{nitNavy}}[\vspace{4pt}{\color{nitTeal}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-15pt}{18pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{nitBlue}}
+  {\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{nitSlate}}
+  {\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{nitTeal}}
+  {\thesubsubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{Chapter~\thechapter.\ #1}{}}
+\fancyhead[L]{\scriptsize\color{nitMuted}\textit{SS09 SLIM Monitoring}}
+\fancyhead[R]{\scriptsize\color{nitMuted}\leftmark}
+\fancyfoot[L]{\small\color{nitMuted}Dept.\ of Industrial \& Production Engineering, NIT Jalandhar}
+\fancyfoot[R]{\small\color{nitNavy}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+\addtolength{\topmargin}{-3pt}
+\emergencystretch=2.2em
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\small\color{nitMuted}Dept.\ of Industrial \& Production Engineering, NIT Jalandhar}%
+  \fancyfoot[R]{\small\color{nitNavy}\textbf{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+}
+
+\captionsetup{font={small,sf},labelfont={bf,color=nitNavy},skip=6pt}
+
+% Reusable highlight callout box
+\newcommand{\nitcallout}[3]{%
+  \par\vspace{4pt}%
+  \noindent\fcolorbox{#1}{#2}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}%
+      #3%
+    \end{minipage}%
+  }\par\vspace{6pt}%
+}
+
+% =================================================================
+\begin{document}
+\pagenumbering{roman}
+
+% -----------------------------------------------------------------
+% TITLE PAGE
+% -----------------------------------------------------------------
+\begin{titlepage}
+\begin{center}
+  \vspace*{0.2cm}
+  {\Large\bfseries\color{nitNavy} IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine for Consistent Chapati Quality}\\[0.25cm]
+  {\large\bfseries\color{nitTeal} (Sunshine Industries SS09 SLIM)}
+
+  \vspace{0.75cm}
+  {\normalsize\itshape A Major Project Report submitted in partial fulfillment of the requirements\\[0.15cm]
+  for the award of the degree of}\\[0.35cm]
+  {\large\bfseries\color{nitNavy} BACHELOR OF TECHNOLOGY}\\
+  {\normalsize in}\\
+  {\large\bfseries\color{nitBlue} INDUSTRIAL AND PRODUCTION ENGINEERING}
+
+  \vspace{0.75cm}
+  \includegraphics[width=3.6cm]{logo.png}
+
+  \vspace{0.65cm}
+  {\normalsize\bfseries Submitted by:}\\[0.3cm]
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Amandeep} & (Roll No.\ 23113009) \\
+    \textbf{Anmol Choudhary} & (Roll No.\ 23113011) \\
+    \textbf{Mohammed Basil Areekkan} & (Roll No.\ 22113044) \\
+    \textbf{Henan Gafoor} & (Roll No.\ 23113033) \\
+    \textbf{Plaksha Kapoor} & (Roll No.\ 23113051) \\
+  \end{tabular}
+
+  \vspace{0.7cm}
+  {\normalsize\bfseries Under the Supervision of:}\\
+  {\large\bfseries\color{nitNavy} Dr.\ Ajay Gupta}\\
+  {\normalsize Department of Industrial and Production Engineering}
+
+  \vfill
+  {\color{nitTeal}\rule{0.75\textwidth}{1pt}}\\[0.3cm]
+  {\normalsize\bfseries\color{nitNavy} DEPARTMENT OF INDUSTRIAL AND PRODUCTION ENGINEERING}\\
+  {\normalsize\bfseries DR.\ B.\ R.\ AMBEDKAR NATIONAL INSTITUTE OF TECHNOLOGY}\\
+  {\normalsize JALANDHAR--144008, PUNJAB (INDIA)}\\[0.15cm]
+  {\normalsize\bfseries December, 2026}
+\end{center}
+\end{titlepage}
+
+% -----------------------------------------------------------------
+% CANDIDATES' DECLARATION / UNDERTAKING
+% -----------------------------------------------------------------
+\chapter*{CANDIDATES' DECLARATION}
+\addcontentsline{toc}{chapter}{Candidates' Declaration}
+
+We hereby declare that the project work entitled \textbf{``IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine for Consistent Chapati Quality (Sunshine Industries SS09 SLIM)''} submitted in partial fulfillment of the requirements for the award of the degree of \textbf{Bachelor of Technology} in \textbf{Industrial and Production Engineering} at \textbf{Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar} is an authentic record of our original work carried out during the period from July 2026 to December 2026 under the guidance of \textbf{Dr.\ Ajay Gupta}.
+
+The matter embodied in this report has not been submitted elsewhere by us for the award of any other degree or diploma. All empirical measurements, sensor designs, software engineering pipelines, and analytical evaluations reported herein reflect our direct investigation on the institute hostel mess chapati-making equipment.
+
+\vspace{1.2cm}
+\noindent
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+  \textbf{Amandeep} (23113009) & \textbf{Anmol Choudhary} (23113011) \\[1.1cm]
+  \textbf{Mohammed Basil Areekkan} (22113044) & \textbf{Henan Gafoor} (23113033) \\[1.1cm]
+  \textbf{Plaksha Kapoor} (23113051) & \\[0.3cm]
+\end{tabularx}
+
+\vfill
+\noindent\textbf{Date:} 11th December, 2026 \\
+\textbf{Place:} Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar
+
+% -----------------------------------------------------------------
+% CERTIFICATE
+% -----------------------------------------------------------------
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{Certificate}
+
+We hereby certify that the work presented in this project report entitled \textbf{``IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine for Consistent Chapati Quality (Sunshine Industries SS09 SLIM)''} in partial fulfillment of the requirement for the award of a Bachelor of Technology degree in \textbf{Industrial and Production Engineering}, submitted to the \textbf{Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar} is an authentic record of our own work carried out during the period from July 2026 to December 2026 under the supervision of \textbf{Dr.\ Ajay Gupta}, Department of Industrial and Production Engineering, Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar.
+
+\vspace{2.4cm}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{1.2cm}}X@{}}
+  \rule{6.2cm}{0.5pt} & \rule{6.2cm}{0.5pt} \\
+  \textbf{Dr.\ Ajay Gupta} & \textbf{Head of the Department} \\
+  Project Supervisor & Department of Industrial and Production Engineering \\
+  Department of Industrial and Production Engineering & Dr.\ B.\ R.\ Ambedkar NIT Jalandhar \\
+  Dr.\ B.\ R.\ Ambedkar NIT Jalandhar & \\
+\end{tabularx}
+
+% -----------------------------------------------------------------
+% ACKNOWLEDGEMENT
+% -----------------------------------------------------------------
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+We express our deep and sincere gratitude to our project supervisor, \textbf{Dr.\ Ajay Gupta}, Department of Industrial and Production Engineering, Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar, for his constant encouragement, technical insight, and critical guidance from the initial machine audit to hardware planning, data modeling, and dashboard validation. His emphasis on non-invasive engineering discipline and honest experimental reporting shaped every stage of this work.
+
+We also extend our sincere thanks to the \textbf{Head of the Department, Department of Industrial and Production Engineering}, and faculty members for providing institutional support and constructive feedback during departmental reviews.
+
+We gratefully acknowledge the institute hostel mess management, chapati machine operators, and maintenance personnel for permitting supervised inspection of the Sunshine Industries SS09 SLIM chapati-making machine during active meal preparation sessions and assisting in identifying safe, non-intrusive probe mounting zones.
+
+\vspace{1.0cm}
+\noindent
+\textbf{Project Team:}\\
+Amandeep (23113009), Anmol Choudhary (23113011), Mohammed Basil Areekkan (22113044),\\
+Henan Gafoor (23113033), Plaksha Kapoor (23113051)
+
+% -----------------------------------------------------------------
+% ABSTRACT
+% -----------------------------------------------------------------
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Automatic triple-conveyor chapati-making machines are widely deployed in institutional hostel kitchens, yet their thermal behavior is typically governed by hand-turned gas valves without historical temperature recording or operator alarms. On-floor observation of the \textbf{Sunshine Industries SS09 SLIM} machine in the NIT Jalandhar hostel mess measured an effective output of roughly \textbf{800 chapatis/hr} against a rated capacity of \textbf{1,000 chapatis/hr} (an 80\% realization rate, or 4.5\,s per chapati versus 3.6\,s rated), accompanied by supply voltage variations from \textbf{227\,V to 243\,V} across a single week and visible waste from burnt, pale, and dropped chapatis. Because the existing control panel displays live figures (\texttt{193} / \texttt{205}) with zero persistent memory and the conveyor runs at fixed speed, operators detect thermal drift only after defective chapatis emerge.
+
+This project designs and deploys a complete, strictly \textbf{monitoring-only} Internet of Things (IoT), Machine Learning (ML), and live SCADA visualization pipeline for \textbf{Rs\,3,035} in core hardware (\textbf{Rs\,3,339} with a 10\% contingency; \textbf{Rs\,4,879} including optional fibreglass-cable probes and backup microSD storage). Three Type-K thermocouples coupled with cold-junction-compensated MAX6675 SPI modules clamp flat onto metal adjacent to the upper, middle, and lower conveyor paths without drilling or interfacing with gas valves or mains wiring. An ESP32 microcontroller polls readings every 5\,s and timestamps them with automatic fault flags.
+
+On top of the deterministic alert engine---enforcing provisional Zone~1 (\textbf{39.5--135.5\,$^\circ$C} normal, \textbf{$\ge 173.0\,^\circ$C} burning) and Zone~2 (\textbf{25.0--56.5\,$^\circ$C} normal, \textbf{$\ge 158.0\,^\circ$C} burning) limits alongside fault-safe disconnect checks---two scikit-learn models execute strictly within a $\le 2$ CPU-core budget:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Isolation Forest} (9 group-aware thermal features, no quality labels needed) achieves \textbf{0.9482 ROC-AUC} across 840 unseen evaluation readings (flagging only 3.75\% of normal frames versus 68.83\% of fault-regime frames, and isolating 123/165 excursions in primary ESP32 recording \texttt{session\_04}).
+  \item \textbf{Random Forest Classifier} (10 thermal, rate-of-change, valve, and voltage features) achieves \textbf{99.67\% accuracy} and \textbf{0.9967 macro-F1} across 900 held-out unseen-day samples (\textit{Good}, \textit{Pale}, \textit{Slightly burnt}, \textit{Burnt}, \textit{Dropped}) compared to 20.00\% majority baseline accuracy.
+\end{enumerate}
+
+All components are unified in a dark, non-technical live SCADA web dashboard deployed on Railway (\url{https://chapati-dashboard-production.up.railway.app}), allowing operators to enter a single reading at a time without handling CSV files and read vertical thermometers, circular ML dials, 5 traffic-light indicators, and plain-language guidance instantly.
+
+% -----------------------------------------------------------------
+% PLAGIARISM REPORT PLACEHOLDER PAGE
+% -----------------------------------------------------------------
+\chapter*{PLAGIARISM REPORT}
+\addcontentsline{toc}{chapter}{Plagiarism Report}
+
+Plagiarism verification for this B.Tech Major Project Report has been carried out under the supervision of \textbf{Dr.\ Ajay Gupta}, Department of Industrial and Production Engineering, Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar, using Turnitin.
+
+\vspace{1.2cm}
+\begin{center}
+\fcolorbox{nitBorder}{nitBg}{%
+  \begin{minipage}[c][9.5cm][c]{0.88\textwidth}
+    \centering
+    \large\bfseries\color{nitNavy} Turnitin Similarity Index Verification\\[0.6cm]
+    \normalsize\normalfont\color{nitSlate}
+    Similarity Index Reported: \textbf{\underline{\hspace{2.2cm}}\,\%}\\[1.0cm]
+    {\small\color{nitMuted}\textit{[Official Turnitin Digital Receipt to be affixed here in final bound volume]}}
+  \end{minipage}%
+}
+\end{center}
+
+% -----------------------------------------------------------------
+% FRONT-MATTER LISTS
+% -----------------------------------------------------------------
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Full Form / Engineering Meaning} \\
+\midrule
+ADC & Analog-to-Digital Converter \\
+AUC / ROC-AUC & Area Under the Receiver Operating Characteristic Curve \\
+BOM & Bill of Materials \\
+CS / SCK / SO & Chip Select / Serial Clock / Serial Data Out (SPI lines) \\
+CSV & Comma-Separated Values \\
+ESP32 & Espressif 32-bit Wi-Fi and Bluetooth Microcontroller \\
+GPIO & General-Purpose Input/Output \\
+GST & Goods and Services Tax \\
+IF & Isolation Forest (Unsupervised Anomaly Detection Model) \\
+IoT & Internet of Things \\
+IPE & Industrial and Production Engineering \\
+IR & Infrared (Non-Contact Thermal Sensing) \\
+LED & Light-Emitting Diode (Status Indicator Light on SCADA Panel) \\
+LPG & Liquefied Petroleum Gas \\
+MAX6675 & Cold-Junction-Compensated Type-K Thermocouple-to-Digital Converter \\
+ML & Machine Learning \\
+NTP & Network Time Protocol \\
+RF & Random Forest (Supervised Multi-Class Chapati Quality Model) \\
+RTD & Resistance Temperature Detector (e.g., PT100) \\
+SCADA & Supervisory Control and Data Acquisition \\
+SPI & Serial Peripheral Interface \\
+$T, S$ & Zone Target Temperature and Spread (Standard Deviation) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\pagenumbering{arabic}
+
+% =================================================================
+% CHAPTER 1: INTRODUCTION
+% =================================================================
+\chapter{INTRODUCTION}
+
+\section{Background and Mess-Floor Investigation}
+
+Chapatis constitute the primary staple served across daily lunch and dinner sittings in institutional hostel messes at Dr.\ B.\ R.\ Ambedkar National Institute of Technology, Jalandhar. To satisfy high continuous demand---several hundred students per sitting---the hostel mess operates a \textbf{Sunshine Industries SS09 SLIM} automatic, triple-conveyor chapati-making machine. During normal operation, kneaded dough balls are pressed into flat discs at the feed end and conveyed sequentially across three stacked metal belts (\textbf{upper conveyor}, \textbf{middle conveyor}, and \textbf{lower wire-mesh conveyor}), receiving radiant and convective heat from gas-fired burners before exiting into an aluminium collection tray. Liquefied Petroleum Gas (LPG) supplies thermal energy to the burners, whereas a single-phase electrical supply drives the conveyor motors, pressing assembly, and front control displays.
+
+According to the manufacturer's specification sheet, the SS09 SLIM machine is rated for \textbf{1,000 chapatis per hour} (weight 25--50\,g, thickness 1.5--2.5\,mm, diameter up to 8\,in) while consuming \textbf{2.25--2.50\,kg/hr of LPG} and \textbf{2.8\,kW} of electrical power. However, direct field observation during a supervised hostel dinner session revealed a substantial gap between nameplate ratings and actual kitchen performance:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{20\% Output Shortfall:} Measured production throughput averaged approximately \textbf{800 chapatis per hour} (80\% of rated capacity), corresponding to a cycle time of 4.5\,s per chapati instead of 3.6\,s rated.
+  \item \textbf{Thermal Waste:} Burnt, over-charred, pale (under-baked), and misshapen chapatis dropped onto the floor directly beneath the conveyor exit and inside the lower chamber.
+  \item \textbf{Day-to-Day Electrical \& Gas Variability:} Over two observations one week apart, the panel supply voltage display shifted between \textbf{227\,V} and \textbf{243\,V}, while LPG line pressure and manual valve adjustments varied by shift operator.
+  \item \textbf{Fixed Conveyor Speed:} The conveyor drive runs at a fixed mechanical speed with no external operator speed adjustment, leaving manual modulation of three red LPG valves (Lower, Middle, and Upper) as the sole control input.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{figures/docx_fig_02.jpg}
+    \caption{Open baking chamber showing three stacked conveyors, burner flames, and burnt/dropped chapatis on floor.}
+    \label{fig:machine_open}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{figures/docx_fig_03.jpg}
+    \caption{Side conveyor geometry carrying raw dough discs beneath perforated cover plates and roller bearing housings.}
+    \label{fig:conveyors_side}
+  \end{subfigure}
+
+  \vspace{8pt}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{figures/docx_fig_04.jpg}
+    \caption{Entry dough pressing/feeding unit with dry flour accumulation and Sunshine Industries nameplate.}
+    \label{fig:feeder_plate}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.8cm,keepaspectratio]{figures/docx_fig_05.jpg}
+    \caption{Exit tray delivering puffed chapatis alongside examples with localized brown scorching.}
+    \label{fig:exit_tray}
+  \end{subfigure}
+  \caption{Photographic audit of the Sunshine Industries SS09 SLIM chapati-making machine in the institute hostel mess.}
+  \label{fig:ss09_audit_1}
+\end{figure}
+
+Figures~\ref{fig:ss09_audit_1} and~\ref{fig:ss09_audit_2} document the machine internals inspected on site. On the front control box (Figure~\ref{fig:panel_valves}), two digital displays report live numbers (\texttt{193} on the left and \texttt{205} on the right) alongside a central voltage readout (\texttt{243\,V}). Crucially, these meters are volatile: zero readings are saved over time, no historical trend graph exists, and no buzzer or indicator alerts kitchen staff when metal temperatures climb toward burning conditions or sag toward under-cooked production.
+
+Similarly, roller shafts along the conveyor ends rotate inside bearing housings mounted immediately beside gas flames, visibly coated in dark baked grease and carbon residue (Figure~\ref{fig:bearings}). While bearing-health vibration and temperature sensing represents a valuable future preventive-maintenance module, it characterizes mechanical wear rather than chapati baking quality and was therefore separated cleanly from the core thermal sensing scope of this project.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.0cm,keepaspectratio]{figures/docx_fig_06.jpg}
+    \caption{Front control panel (\texttt{193}, \texttt{243\,V}, \texttt{205}) and three hand-turned red LPG control valves.}
+    \label{fig:panel_valves}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.0cm,keepaspectratio]{figures/docx_fig_07.jpg}
+    \caption{Exposed conveyor roller bearing housings adjacent to high-heat gas burners.}
+    \label{fig:bearings}
+  \end{subfigure}
+  \caption{Operator controls, live panel meters without logging memory, and mechanical environment around the baking zones.}
+  \label{fig:ss09_audit_2}
+\end{figure}
+
+\section{Literature and Sensor Engineering Study}
+
+Our initial technical proposal (dated 4th November, 2026) envisioned a single probe mounted on one representative heater surface using an ESP32 and MAX6675 converter. Following the detailed weekly machine walk-through (27th October, 2026), it became clear that baking heat is regulated independently across \textbf{three distinct heating zones} by three manual gas valves. Consequently, the design was expanded to \textbf{three independent thermocouple channels}---one per conveyor zone---allowing upper, middle, and lower thermal dynamics to be tracked simultaneously.
+
+Before committing hardware funds, seven candidate sensing and actuation modalities were evaluated against strict hostel kitchen constraints (steam, airborne wheat flour, shiny stainless steel surfaces, open flame proximity, and strict electrical/gas non-interference). Table~\ref{tab:sensor_selection} summarizes this trade-off study.
+
+\begin{table}[H]
+\centering
+\caption{Evaluation of sensing and control options for the SS09 SLIM machine.}
+\label{tab:sensor_selection}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Option Evaluated} & \textbf{Engineering Advantages} & \textbf{Selection Decision \& Rationale} \\
+\midrule
+\textbf{Type-K Thermocouple + MAX6675} & Direct metal contact measurement; spans 0--1024\,$^\circ$C; Rs\,300 per channel; built-in open-probe fault detection over SPI. & \textbf{CHOSEN.} Immune to shiny stainless-steel reflections, steam, and flour; captures zone frame temperature reliably without interfering with food path. \\
+Infrared Sensor (MLX90614) & Non-contact measurement without clamp hardware. & Rejected. Reflective stainless steel causes severe emissivity error; baking steam and airborne flour scatter IR readings. \\
+PT100 RTD Probe & High long-term accuracy and linearity. & Rejected. Requires Wheatstone/constant-current amplification boards at higher BOM cost unnecessary for a student pilot. \\
+Bearing Temp / Vibration (DS18B20, ADXL345) & Early mechanical fault detection on roller housings. & Deferred to Future Scope. Tracks mechanical bearing health rather than chapati baking temperature. \\
+Mains Voltage / Current Clamp Sensor & Continuous automated electrical power logging. & Rejected. Requires intrusive work near live mains wiring; supply voltage is already displayed on the front panel and recorded manually. \\
+Relay / Smart-Plug Valve Actuation & Closed-loop automatic heat control. & Strictly Excluded. Control modifications require industrial safety interlocks; this project is strictly monitoring-only. \\
+Vision Camera Color Grading & Direct optical chapati surface browning measurement. & Optional future verification add-on; high mounting and kitchen lighting complexity for primary control loop. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Research Gaps Identified}
+
+Field observations and engineering comparison highlighted three critical operational gaps:
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{Complete Absence of Thermal Memory:} Neither panel meter (\texttt{193}, \texttt{205}) logs timestamped data, preventing retrospective analysis of which thermal profile yields consistent, puffed chapatis versus burnt or pale output.
+  \item \textbf{Zero Early Warning Before Spoilage:} Because no alert thresholds or visual indicators monitor zone excursions, operators recognize drift only after chapatis exit burnt or under-cooked.
+  \item \textbf{Unquantified Cause of the 200 Chapatis/hr Shortfall:} Without linking zone temperature, heating rate ($\Delta T / \Delta t$), valve position, and panel voltage to finished chapati quality counts, management cannot isolate whether production loss stems from thermal drift, gas starvation, electrical fluctuation, or operator pace.
+\end{enumerate}
+
+\section{Problem Statement}
+
+The hostel mess Sunshine Industries SS09 SLIM chapati-making machine exhibits roughly 20\% output loss (800 vs.\ 1,000 chapatis/hr) and recurrent chapati burning or under-cooking because its three gas-heated conveyor zones are adjusted blindly by hand without persistent thermal logs, quantitative quality-temperature relationships, or early warning alerts. There is a clear need for a low-cost, strictly non-invasive IoT monitoring and Machine Learning decision-support system that logs multi-zone temperatures, classifies abnormal thermal patterns and expected chapati quality, and communicates clear real-time warnings to non-technical kitchen staff.
+
+\section{Research Objectives}
+
+The major objectives established for this project are:
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item Survey the SS09 SLIM baking chamber and identify safe, non-drilling contact mounting points representing upper, middle, and lower conveyor heat exposure.
+  \item Design and fabricate a three-channel Type-K + MAX6675 + ESP32 hardware acquisition node costing under Rs\,3,500 that captures timestamped readings every 5\,s with explicit probe-fault flags.
+  \item Establish an integrated data schema combining automatic sensor streams with manual log-sheet inputs (gas valve knob settings, panel voltage, machine state, and 10-chapati quality counts).
+  \item Implement deterministic rule-based thermal boundaries and fault-safe escalation alerts for Zone~1 and Zone~2 safe vs.\ burning limits.
+  \item Train and evaluate two complementary ML models under a strict $\le 2$ CPU-core execution cap: an \textbf{Isolation Forest} anomaly detector (unsupervised) and a \textbf{Random Forest} 5-class chapati quality predictor (supervised).
+  \item Deploy an operator-friendly, dark industrial SCADA web dashboard online featuring single-reading instant checking (no CSV uploads required on the operator screen) and step-by-step field session replay.
+\end{enumerate}
+
+% =================================================================
+% CHAPTER 2: PROPOSED SOLUTION
+% =================================================================
+\chapter{PROPOSED SOLUTION}
+
+\section{System Workflow and Monitoring-Only Philosophy}
+
+The proposed system acts exclusively as an independent, non-invasive \textbf{observer layer} mounted alongside the SS09 SLIM machine. Unlike industrial closed-loop controllers that modulate solenoid valves or electrical contactors, our design intentionally maintains \textbf{zero physical or electrical coupling} with the LPG supply train, burner ignition circuits, conveyor drive motor, or OEM thermostat wiring.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{figures/docx_fig_08.png}
+    \caption{Schematic sensor placement across the upper (Zone~1), middle (Zone~2), and lower wire-mesh (Zone~3) conveyor levels.}
+    \label{fig:probe_zones}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{figures/docx_fig_09.png}
+    \caption{Non-drilling clamping bracket arrangement pressing the Type-K tip flush against heated frame metal via thermal paste.}
+    \label{fig:non_drill_clamp}
+  \end{subfigure}
+  \caption{Non-invasive mechanical mounting design eliminating frame drilling and direct burner flame impingement.}
+  \label{fig:proposed_mounting}
+\end{figure}
+
+As illustrated in Figure~\ref{fig:proposed_mounting}, one Type-K thermocouple probe per zone is clamped tightly onto a stationary metal frame bracket located immediately adjacent to the baking dough path, cleared of moving chains and shielded from direct burner flame. High-temperature thermal compound and stainless hose clamps/Kapton tape guarantee steady conductive heat transfer without penetrating the machine frame.
+
+Each thermocouple connects to its dedicated MAX6675 SPI converter, which is polled every \textbf{5\,s} by an ESP32 DevKit V1 over 2.4\,GHz Wi-Fi (or local hotspot/microSD fallback). The automatic telemetry stream joins seamlessly by timestamp with a structured kitchen observation sheet capturing valve positions, panel voltage, machine state (\texttt{warm-up}, \texttt{production}, \texttt{idle}, \texttt{shutdown}), and 5-category chapati quality counts (\texttt{Good}, \texttt{Pale}, \texttt{Slightly burnt}, \texttt{Burnt}, \texttt{Dropped}). Table~\ref{tab:data_schema} details the complete multi-modal parameter set.
+
+\begin{table}[H]
+\centering
+\caption{Complete telemetry and manual logbook data schema collected across operating runs.}
+\label{tab:data_schema}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.0cm}p{1.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Unit} & \textbf{Collection Method} & \textbf{Analytical Role} \\
+\midrule
+Upper, Middle, Lower Zone Temp & $^\circ$C & Automatic Type-K + MAX6675 every 5\,s & Direct indicator of baking heat delivered to each belt level \\
+Timestamp \& Status Flag & ISO-8601, \texttt{OK}/\texttt{FAULT} & ESP32 NTP client + SPI break bit & Chronological alignment; prevents false Normal states on open wire \\
+Chapati Quality Count & Class count & Manual 10-chapati batch every 10\,min & Supervised labels (\textit{Good}, \textit{Pale}, \textit{Slightly burnt}, \textit{Burnt}, \textit{Dropped}) \\
+Production Throughput & chapatis/hr & Manual timed count & Quantifies output realization vs.\ 1,000/hr specification \\
+LPG Gas Valve Positions & scale (closed--open) & Manual logbook every 5--10\,min & Captures human burner adjustments across zones \\
+Supply Voltage & V & Manual log from red panel display & Captures mains voltage drift (227--243\,V observed) \\
+Machine Operating State & categorical & Operator log sheet & Distinguishes \texttt{warm-up}, \texttt{production}, \texttt{idle}, \texttt{shutdown} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Six-Stage Implementation Methodology}
+
+Project execution followed six sequential engineering stages:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Stage 1 --- Machine Audit \& Safe Probe Siting:} Verified fixed belt speed, identified panel-to-conveyor mapping with maintenance technicians, and documented three flame-free mounting brackets.
+  \item \textbf{Stage 2 --- Low-Cost Component Procurement:} Sourced ESP32, MAX6675 + Type-K kits, power regulation, thermal compound, and protective sleeving under Rs\,3,035 core budget.
+  \item \textbf{Stage 3 --- Bench Verification \& Open-Circuit Fault Checks:} Verified cold-junction compensation and SPI chip-select arbitration across three shared SCK/SO channels in ice/boiling-water reference tests, confirming break-detection bit trigger behavior.
+  \item \textbf{Stage 4 --- Data Logger, Rule Engine \& ML Pipeline Engineering:} Built reproducible Python data ingestion (\texttt{chapati\_monitor}), deterministic safety boundaries, Isolation Forest anomaly detector, and Random Forest classifier capped strictly at $\le 2$ CPU cores.
+  \item \textbf{Stage 5 --- Supervised Mess Installation \& Field Logging:} Recorded live ESP32 field telemetry (\texttt{session\_04 (1).csv}, 165 readings across 840\,s in production) and curated multi-regime calibration/evaluation sessions (\texttt{session\_01..08}, \texttt{day\_01..08}).
+  \item \textbf{Stage 6 --- Calibration Thresholding \& Live SCADA Web Deployment:} Extracted statistical $T \pm 2S$ Good-quality target zones, integrated custom interactive SVG thermometers and ML dials, and shipped the dashboard live to Railway.
+\end{enumerate}
+
+\nitcallout{nitRed}{nitLightRed}{%
+  \textbf{\color{nitRed}Mandatory Safety Governance Rules Followed Throughout Deployment:}\\[3pt]
+  {\small (1) \textbf{Zero Machine Control:} Monitoring circuits never wire into LPG valves, relays, heaters, or conveyor drives. (2) \textbf{Zero Structural Drilling:} Brackets attach non-destructively using clamps and high-temperature tape. (3) \textbf{Fault-Safe Interpretation:} Any sensor disconnect flag or null reading escalates immediately as a fault/no-data warning rather than defaulting to a green ``Normal'' reading.}
+}
+
+% =================================================================
+% CHAPTER 3: TECHNOLOGY ANALYSIS
+% =================================================================
+\chapter{TECHNOLOGY ANALYSIS}
+
+\section{End-to-End Hardware Architecture and Wiring}
+
+Figure~\ref{fig:tikz_arch} illustrates the complete architectural pipeline engineered for this project, tracing data flow from three non-invasive K-type probes on the chapati conveyors through dual safety/ML evaluation engines up to the cloud-hosted SCADA interface. Figure~\ref{fig:hw_wiring} complements this diagram with the physical ESP32-MAX6675 SPI bus topology and microcontroller/sensor hardware modules used during fabrication.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.95cm,
+  hw/.style={rectangle, rounded corners=4pt, draw=nitBlue, fill=nitLightBlue, text width=2.7cm, minimum height=1.35cm, align=center, font=\scriptsize\sffamily, line width=0.8pt},
+  proc/.style={rectangle, rounded corners=4pt, draw=nitTeal, fill=nitLightTeal, text width=2.85cm, minimum height=1.35cm, align=center, font=\scriptsize\sffamily, line width=0.8pt},
+  rule/.style={rectangle, rounded corners=4pt, draw=nitRed, fill=nitLightRed, text width=2.85cm, minimum height=1.2cm, align=center, font=\scriptsize\sffamily, line width=0.8pt},
+  ui/.style={rectangle, rounded corners=4pt, draw=nitNavy, fill=nitNavy, text=white, text width=2.7cm, minimum height=1.35cm, align=center, font=\scriptsize\sffamily\bfseries, line width=0.8pt},
+  arr/.style={-{Latex[length=2.3mm]}, thick, color=nitSlate}
+]
+  % Top hardware pipeline
+  \node[hw] (z) {\textbf{SS09 SLIM Zones}\\Upper (Z1), Middle (Z2)\\Lower Wire-Mesh (Z3)};
+  \node[hw, right=of z] (max) {\textbf{3$\times$ Type-K + MAX6675}\\SPI Bus (SCK 18, SO 19)\\CS: GPIO 5 / 17 / 16};
+  \node[hw, right=of max] (esp) {\textbf{ESP32 DevKit V1}\\5\,s Poll + NTP Sync\\Break-Fault Flag};
+  \node[proc, right=of esp] (py) {\textbf{Python Data Engine}\\\texttt{chapati\_monitor}\\Validation \& $\Delta T/\Delta t$};
+
+  % Bottom analytics and SCADA layer
+  \node[rule, below=1.05cm of z] (lim) {\textbf{Safety Alert Engine}\\Zone 1/2 Normal \&\\Burning Thresholds};
+  \node[proc, right=of lim] (ifm) {\textbf{Isolation Forest}\\9 Thermal Features\\Unusual Drift Check};
+  \node[proc, right=of ifm] (rfm) {\textbf{Random Forest}\\10 Features + Valves\\5-Class Quality};
+  \node[ui, right=of rfm] (ui) {Live SCADA Web UI\\Railway Deployment\\No CSV Friction};
+
+  \draw[arr] (z) -- (max);
+  \draw[arr] (max) -- (esp);
+  \draw[arr] (esp) -- (py);
+  \draw[arr] (py.south) -- ++(0,-0.45) -| (lim.north);
+  \draw[arr] (py.south) -- ++(0,-0.45) -| (ifm.north);
+  \draw[arr] (py.south) -- ++(0,-0.45) -| (rfm.north);
+  \draw[arr, color=nitRed] (lim.south) -- ++(0,-0.55) -| ([xshift=-0.45cm]ui.south);
+  \draw[arr, color=nitTeal] (ifm.south) -- ++(0,-0.32) -| ([xshift=0.45cm]ui.south);
+  \draw[arr] (rfm) -- (ui);
+\end{tikzpicture}%
+}
+\caption{End-to-end IoT sensing, validation, rule alerting, dual ML inference, and live SCADA web pipeline.}
+\label{fig:tikz_arch}
+\end{figure}
+
+Because three MAX6675 modules share a single hardware Serial Peripheral Interface (SPI) clock (\texttt{GPIO18}) and data-out line (\texttt{GPIO19}), only one Chip-Select (\texttt{CS}) pin is pulled LOW per 5-second read cycle (\texttt{GPIO5} for Zone~1, \texttt{GPIO17} for Zone~2, and \texttt{GPIO16} for Zone~3), ensuring deterministic bus isolation without cross-talk. Tables~\ref{tab:spi_wiring} and~\ref{tab:max6675_spec} specify the complete electrical pinout and sensing specifications.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.7cm,keepaspectratio]{figures/docx_fig_11.png}
+    \caption{Shared SPI wiring plan connecting three MAX6675 converters to a single ESP32.}
+    \label{fig:wiring_plan}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.7cm,keepaspectratio]{figures/docx_fig_12.png}
+    \caption{ESP32 DevKit V1 (30-pin) GPIO allocation layout.}
+    \label{fig:esp32_pinout}
+  \end{subfigure}
+
+  \vspace{6pt}
+  \begin{subfigure}[t]{0.65\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{figures/docx_fig_13.png}
+    \caption{MAX6675 breakout board paired with industrial Type-K bolt thermocouple assembly.}
+    \label{fig:max6675_kit}
+  \end{subfigure}
+  \caption{Microcontroller SPI wiring, ESP32 DevKit V1 hardware platform, and MAX6675 thermocouple probe.}
+  \label{fig:hw_wiring}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{ESP32 SPI GPIO wiring map.}
+\label{tab:spi_wiring}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Channel / Signal} & \textbf{ESP32 Pin} \\
+\midrule
+Shared VCC & \texttt{3.3\,V} \\
+Shared GND & \texttt{GND} \\
+Shared Clock (SCK) & \texttt{GPIO18} \\
+Shared Data Out (SO) & \texttt{GPIO19} \\
+MAX6675 \#1 CS (Zone 1) & \texttt{GPIO5} \\
+MAX6675 \#2 CS (Zone 2) & \texttt{GPIO17} \\
+MAX6675 \#3 CS (Zone 3) & \texttt{GPIO16} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\caption{MAX6675 + Type-K specifications.}
+\label{tab:max6675_spec}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Specification} & \textbf{Rating / Capability} \\
+\midrule
+Sensor Type & Type-K (Chromel--Alumel) \\
+Operating Span & $0\,^\circ\text{C}$ to $+1024\,^\circ\text{C}$ \\
+Digital Step & $0.25\,^\circ\text{C}$ (12-bit SPI) \\
+Cold-Junction Comp.\ & On-chip integrated \\
+Open-Wire Break Flag & Hardware bit $D_2$ \\
+Kit Cable Lead & $\sim$1\,m braided/shielded \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{table}
+
+\section{Software Stack, Dual ML Formulation, and CPU Resource Governance}
+
+The software engineering stack bridges embedded acquisition, deterministic threshold alerting, two complementary ML pipelines, and cloud SCADA delivery (Table~\ref{tab:tech_stack}). Crucially, per workstation resource requirements, all model training and inference strictly enforce a \textbf{$\le 2$ CPU-core execution cap} inside \texttt{chapati\_monitor.cpu\_limit}, setting \texttt{OMP\_NUM\_THREADS=2}, \texttt{OPENBLAS\_NUM\_THREADS=2}, \texttt{MKL\_NUM\_THREADS=2}, \texttt{VECLIB\_MAXIMUM\_THREADS=2}, \texttt{NUMEXPR\_NUM\_THREADS=2}, \texttt{LOKY\_MAX\_CPU\_COUNT=2}, and clamping scikit-learn's \texttt{n\_jobs} parameter via \texttt{cap\_n\_jobs(..., max\_cores=2)}.
+
+\subsection{Isolation Forest Pipeline (Unsupervised Thermal Anomaly Detection)}
+
+Unlike supervised quality prediction, unsupervised anomaly detection requires zero chapati quality labels and immediately protects operators during initial deployment when only Zone~1 and Zone~2 temperatures are logged (such as field log \texttt{session\_04 (1).csv}). To detect subtle dynamic faults without triggering false alarms at boundary timestamps, \texttt{extract\_if\_features()} builds \textbf{9 group-aware features} partitioned per \texttt{session\_id}:
+{\small
+\begin{equation*}
+\mathbf{x}_{\text{IF}} = \big[\; T_1,\; T_2,\; \dot{T}_1,\; \dot{T}_2,\; |\Delta T_1|,\; |\Delta T_2|,\; \sigma_6(T_1),\; \sigma_6(T_2),\; T_1 - T_2 \;\big]^\top
+\end{equation*}
+}%
+where $\dot{T}_k$ is the thermal rate of change ($^\circ$C/min), $|\Delta T_k|$ captures step spikes between consecutive 5-second polls, $\sigma_6(T_k)$ measures 6-point (30\,s) rolling volatility, and $T_1 - T_2$ detects inter-zone imbalance. Missing features in single-point inference are guarded safely with training medians. Features pass through a \texttt{StandardScaler} into \texttt{IsolationForest} (\texttt{n\_estimators=150}, \texttt{contamination=0.04}, \texttt{random\_state=42}, \texttt{n\_jobs=2}). Anomalousness is scored monotonically via \texttt{-decision\_function(X)} and rendered on the operator dial as an intuitive \textit{Stability \%}.
+
+\subsection{Random Forest Quality Classifier (Supervised Multi-Class Prediction)}
+
+When all three zones and manual operating metadata are available (or cleanly median-imputed during partial field runs), a \textbf{Random Forest Classifier} (\texttt{n\_estimators=150}, \texttt{max\_depth=14}, \texttt{min\_samples\_leaf=3}, \texttt{class\_weight="balanced\_subsample"}, \texttt{random\_state=42}, \texttt{n\_jobs=2}) maps \textbf{10 operational features} onto five mutually exclusive quality categories (\textit{Good}, \textit{Pale}, \textit{Slightly burnt}, \textit{Burnt}, \textit{Dropped}):
+{\small
+\begin{equation*}
+\mathbf{x}_{\text{RF}} = \big[\; T_1,\; T_2,\; T_3,\; \dot{T}_1,\; \dot{T}_2,\; \dot{T}_3,\; K_{\text{upper}},\; K_{\text{middle}},\; K_{\text{lower}},\; V_{\text{supply}} \;\big]^\top
+\end{equation*}
+}%
+To prevent temporal data leakage, training strictly uses \texttt{day\_01..day\_05} (1,500 readings), while validation executes solely on completely unseen operating days \texttt{day\_06..day\_08} (900 readings, 180 support per class).
+
+\begin{table}[H]
+\centering
+\caption{End-to-end hardware, data, machine learning, and cloud deployment technology stack.}
+\label{tab:tech_stack}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{System Layer} & \textbf{Technologies Used} & \textbf{Implemented Responsibility} \\
+\midrule
+Embedded Acquisition & Arduino IDE, ESP32, MAX6675, SPI, NTP & 5\,s multi-channel thermocouple polling, NTP timestamping, break-bit fault flagging \\
+Core Python Package & Python 3.13, Pandas, NumPy (\texttt{chapati\_monitor}) & CSV schema validation, missing-Zone-3 handling, 9-rule alert evaluation, $\le 2$-core CPU cap \\
+ML Training \& Persistence & scikit-learn 1.6+, Joblib & Serialized \texttt{isolation\_forest.joblib} \& \texttt{random\_forest\_quality.joblib} \\
+Operator SCADA UI & Streamlit, Plotly, Custom HTML/SVG (\texttt{scada\_widgets.py}) & Live vertical thermometers, circular quality/stability dials, 5 status LEDs, 1-reading entry \\
+Container \& Cloud Hosting & Docker, Railway, GitHub (\url{https://github.com/Aman-28-tech/ss09-chapati-iot-monitoring}) & Automated production build deployed live at \url{https://chapati-dashboard-production.up.railway.app} \\
+Quality Verification & Pytest (62 automated unit \& integration tests) & Validates alert precedence, ML metrics, missing-Zone-3 guards, and UI HTML rendering \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =================================================================
+% CHAPTER 4: ECONOMIC ANALYSIS
+% =================================================================
+\chapter{ECONOMIC ANALYSIS}
+
+\section{Prototype Bill of Materials and Budgeting Tiers}
+
+Affordability across institutional kitchens was a primary engineering driver. Rather than procuring closed industrial PLC controllers costing tens of thousands of rupees, the entire three-zone sensor array, ESP32 controller, mounting kit, and heat-resistant cabling was budgeted from widely available component suppliers at a \textbf{core hardware total of Rs\,3,035} (or \textbf{Rs\,3,339} including a 10\% contingency reserve). Table~\ref{tab:bom_core} enumerates every itemized part, while Table~\ref{tab:budget_tiers} compares the core build against an extended configuration (\texttt{Rs\,4,879} with contingency) adding three fibreglass-insulated high-temperature thermocouples (\texttt{3 x Rs\,400 = Rs\,1,200}) and a backup microSD logging module (\texttt{Rs\,200}) for weak-Wi-Fi zones. Figure~\ref{fig:econ_charts} visualizes the cost breakdown and six-week implementation schedule.
+
+\begin{table}[H]
+\centering
+\caption{Detailed core Bill of Materials (BOM) for the three-zone IoT monitoring prototype.}
+\label{tab:bom_core}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}cXccr@{}}
+\toprule
+\textbf{\#} & \textbf{Component Description} & \textbf{Qty} & \textbf{Unit Price (Rs)} & \textbf{Total (Rs)} \\
+\midrule
+1 & ESP32 DevKit V1 (30-pin Wi-Fi/BLE Controller) & 1 & 385 & 385 \\
+2 & Type-K Bolt Thermocouple + MAX6675 SPI Converter Kit & 3 & 300 & 900 \\
+\multicolumn{4}{r}{\textit{Subtotal --- Sensors \& Controller}} & \textit{1,285} \\
+\midrule
+3 & Prototyping Breadboard & 1 & 120 & 120 \\
+4 & Male/Female Jumper Wire Set & 1 & 150 & 150 \\
+5 & USB Data Cable & 1 & 100 & 100 \\
+6 & 5\,V, 2\,A Regulated USB Power Adapter & 1 & 250 & 250 \\
+7 & Heat-Resistant Wire Sleeving (2\,m) & 1 & 150 & 150 \\
+8 & Plastic Control Enclosure & 1 & 350 & 350 \\
+9 & Mounting Kit (Hose Clamps, Thermal Paste, High-Temp Tape) & 1 & 250 & 250 \\
+10 & Male/Female Header Pins & 1 & 50 & 50 \\
+11 & General-Purpose Perforated PCB & 1 & 80 & 80 \\
+12 & Solder Wire and Flux & 1 & 150 & 150 \\
+13 & Cable Ties and Electrical Insulation Tape & 1 & 100 & 100 \\
+\multicolumn{4}{r}{\textit{Subtotal --- Support, Enclosures \& Mounting}} & \textit{1,750} \\
+\midrule
+\multicolumn{4}{r}{\textbf{CORE HARDWARE TOTAL (Before Contingency)}} & \textbf{Rs\,3,035} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Project budget summary across core and optional configurations.}
+\label{tab:budget_tiers}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{0.86\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Cost Category} & \textbf{Core Build (Rs)} & \textbf{Core + Optional Build (Rs)} \\
+\midrule
+Components Subtotal & 3,035 & 4,435 \\
+\quad \textit{Optional Add-ons (3$\times$ Fibreglass Probes + microSD)} & \textit{---} & \textit{1,400} \\
+10\% Contingency Buffer & 304 & 444 \\
+\midrule
+\textbf{Total Funding Request} & \textbf{3,339 ($\approx$3,350)} & \textbf{4,879 ($\approx$4,900)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.7cm,keepaspectratio]{figures/docx_fig_14.png}
+    \caption{Core hardware budget split between sensing/controller electronics (Rs\,1,285) and mounting/support hardware (Rs\,1,750).}
+    \label{fig:budget_split}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=4.7cm,keepaspectratio]{figures/docx_fig_15.png}
+    \caption{Six-week fabrication, bench calibration, mess logging, ML modeling, and cloud dashboard deployment timeline.}
+    \label{fig:gantt_plan}
+  \end{subfigure}
+  \caption{Project budget structure and execution roadmap.}
+  \label{fig:econ_charts}
+\end{figure}
+
+\section{Operational Resource Intensity and Cost-Benefit Justification}
+
+Using the SS09 SLIM manufacturer consumption figures (\textbf{2,250--2,500\,g/hr} of LPG and \textbf{2,800\,W} electric load) alongside our directly observed throughput of \textbf{800 chapatis/hr}, baseline machine energy consumption equals:
+\begin{align*}
+  \text{Specific LPG Consumption} &= \frac{2250\text{ to }2500\text{ g/hr}}{800\text{ chapatis/hr}} \approx \mathbf{2.8\text{ to }3.1\text{ g LPG per chapati}}, \\
+  \text{Specific Electricity Consumption} &= \frac{2800\text{ Wh/hr}}{800\text{ chapatis/hr}} = \mathbf{3.5\text{ Wh per chapati}}, \\
+  \text{Observed Baking Cadence} &= \frac{3600\text{ s}}{800\text{ chapatis}} = \mathbf{4.5\text{ s/chapati}} \quad (\text{vs.\ } 3.6\text{ s rated}).
+\end{align*}
+
+Every chapati lost to burning or conveyor drops wastes flour dough, LPG, electricity, and mess preparation labor simultaneously. Because the complete prototype costs less than a single dinner shift's raw material loss (Rs\,3,035 core), even a small percentage reduction in thermal spoilage pays back hardware expenditure rapidly while giving mess authorities objective thermal visibility.
+
+% =================================================================
+% CHAPTER 5: RESULT AND DISCUSSION
+% =================================================================
+\chapter{EXPERIMENTAL RESULTS AND DISCUSSION}
+
+\section{Calibration Thermal Bands and Alert Escalation Matrix}
+
+Prior to gathering full multi-day labeled runs, the monitoring engine enforces verified provisional thermal bands for Zones~1 and~2 while maintaining a statistical \textit{Good-quality target window} ($T \pm 2S$) derived from the 480 verified \textit{Good} chapati samples inside \texttt{quality\_operating\_logs.csv}. Table~\ref{tab:thermal_bands} reports both provisional operational rules and the empirical Good-quality thermal distribution across all three zones, while Table~\ref{tab:alert_rules} documents the nine operational alert rules evaluated continuously on incoming streams.
+
+\begin{table}[H]
+\centering
+\caption{Provisional operational warning/burning thresholds and data-derived Good-quality target zones.}
+\label{tab:thermal_bands}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.95cm}ccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Heating Zone} & \textbf{Provisional Safe} & \textbf{Burning Alert} & \textbf{Good Mean $T \pm S$} & \textbf{Data-Based $T \pm 2S$} \\
+\midrule
+Zone 1 (Upper) & 39.5--135.5\,$^\circ$C & $\ge 173.0\,^\circ$C & $108.03 \pm 14.67\,^\circ$C & $[78.69, 137.37]\,^\circ$C \\
+Zone 2 (Middle) & 25.0--56.5\,$^\circ$C & $\ge 158.0\,^\circ$C & $43.00 \pm 6.91\,^\circ$C & $[29.18, 56.82]\,^\circ$C \\
+Zone 3 (Lower Mesh) & \textit{Calibrated via ML} & \textit{Calibrated via ML} & $73.95 \pm 8.65\,^\circ$C & $[56.64, 91.25]\,^\circ$C \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Deterministic and ML-assisted monitoring alert escalation framework.}
+\label{tab:alert_rules}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Alert Category} & \textbf{Operational Trigger Condition} & \textbf{Provisional Rule} & \textbf{Data-Calibrated Rule} \\
+\midrule
+Normal (Level 1) & Zone readings inside green band, \texttt{status\_flags = OK} & Inside Zone 1/2 bounds & Within $T \pm 2S$ \\
+Warning (Level 2) & Outside safe bounds for 1\,min (12 readings) & $< \min$ or $> \max$ bound & $> 2S$ deviation from $T$ \\
+Burning Alert (Level 3) & Extreme overheat toward scorching/charring & $\ge 173\,^\circ\text{C}$ (Z1) / $\ge 158\,^\circ\text{C}$ (Z2) & $> 3S$ or burning limit \\
+Sudden Rate Spike & Rapid rise/drop during baking & $|\Delta T| > 10\,^\circ\text{C}$/min & Exceeds 99th pct.\ rate \\
+Zone Imbalance & Differential shift between zones & $|\Delta(T_1 - T_2)| > 15\,^\circ\text{C}$ & Exceeds baseline spread \\
+Slow Warm-Up & Fails to reach $0.9T$ in baseline time & $1.5\times$ baseline warm-up & Calibrated warm-up time \\
+ML Quality Alert & High predicted pale/burnt probability & Probability $> 60\%$ (1\,min) & Validated probability cut \\
+Sensor Fault & Break bit active or 3 null readings (15\,s) & Always active (Level 2/No Data) & Always active \\
+Hard Safety Cutoff & Maintenance absolute ceiling exceeded & Maintenance maximum & Maintenance maximum \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Primary ESP32 Field Recording (\texttt{session\_04}) and Multi-Session Audit}
+
+Our primary ESP32 field dataset (\texttt{session\_04 (1).csv}) captured \textbf{165 sequential telemetry readings} over \textbf{840\,s} at a 5\,s median cadence with \texttt{status\_flags = OK}. During this recording, Zones~1 and~2 were actively instrumented while Zone~3 remained unrecorded (\texttt{NaN}). Remarkably, the recorded session demonstrates a genuine severe thermal excursion: Zone~1 reached \textbf{153.25\,$^\circ$C} (mean \textbf{139.45\,$^\circ$C}, triggering \textbf{137 warnings}---1 cold at 15.50\,$^\circ$C plus 136 above 135.5\,$^\circ$C), while Zone~2 surged to \textbf{178.75\,$^\circ$C} (mean \textbf{93.84\,$^\circ$C}), triggering \textbf{104 warnings} and \textbf{28 severe Burning Alerts} ($\ge 158.0\,^\circ$C). Overall, 269 individual zone alert events occurred (with 112 Warning and 28 Burning Alert row states), and Isolation Forest flagged \textbf{123 / 165 readings (74.55\%, mean score $-0.0343$)} while missing Zone~3 propagated cleanly without raising application exceptions.
+
+Table~\ref{tab:all_sessions} consolidates observed thermal statistics, rule alerts, and Isolation Forest evaluations across all eight operating sessions (1,365 total rows) loaded into the platform.
+
+\begin{table}[H]
+\centering
+\caption{Summary across all eight recorded operating sessions (ESP32 field log + operating regime corpus).}
+\label{tab:all_sessions}
+\scriptsize
+\renewcommand{\arraystretch}{1.22}
+{\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xc>{\centering\arraybackslash}p{2.25cm}>{\centering\arraybackslash}p{2.25cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.85cm}@{}}
+\toprule
+\textbf{Session ID \& Regime} & \textbf{Rows} & \textbf{Zone 1 ($^\circ$C) Range (Mean)} & \textbf{Zone 2 ($^\circ$C) Range (Mean)} & \textbf{Zone 3 ($^\circ$C) Mean} & \textbf{Rules (N/W/B)} & \textbf{IF Flagged (Score)} \\
+\midrule
+\textbf{Session 04 (ESP32 Log)} & 165 & 15.50--153.25 (139.45) & 25.00--178.75 (93.84) & Not rec. & 25/112/28 & 74.55\% ($-0.0343$) \\
+\midrule
+Session 01 (Morning) & 180 & 88.00--121.00 (115.71) & 35.00--48.00 (45.41) & 76.51 & 180/0/0 & 0.00\% ($+0.1992$) \\
+Session 02 (Lunch Peak) & 180 & 96.25--129.75 (124.66) & 37.00--52.75 (49.89) & 82.73 & 180/0/0 & 1.67\% ($+0.1863$) \\
+Session 03 (Evening Cal.) & 180 & 44.00--124.50 (112.45) & 28.00--50.00 (45.90) & 76.75 & 180/0/0 & 5.00\% ($+0.1685$) \\
+Session 05 (Z1 Overheat) & 165 & 113.00--196.25 (172.11) & 44.25--88.50 (72.88) & 102.19 & 24/20/121 & 22.42\% ($+0.0520$) \\
+Session 06 (Z2 Runaway) & 165 & 113.00--153.75 (142.38) & 43.50--176.50 (139.73) & 106.39 & 19/55/91 & 52.73\% ($+0.0036$) \\
+Session 07 (Underbaked) & 165 & 29.25--108.75 (46.91) & 19.00--43.00 (25.17) & 39.65 & 43/122/0 & 87.27\% ($-0.0089$) \\
+Session 08 (Probe Drift) & 165 & 31.25--155.00 (111.80) & 26.50--113.00 (69.84) & 81.04 & 60/105/0 & 87.88\% ($-0.0817$) \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\section{Isolation Forest Benchmark Evaluation (Unsupervised Anomaly Detection)}
+
+Trained exclusively on \texttt{1,080} normal calibration rows and evaluated on \texttt{840} unseen multi-regime rows (\texttt{240} normal vs.\ \texttt{600} anomalous), the Isolation Forest achieves an overall \textbf{ROC-AUC of 0.9482}. Healthy calibration slices (\texttt{normal\_flagged\_rate = 3.75\%}, mean score \texttt{+0.1629}) separate crisply from abnormal heating regimes (\texttt{anomaly\_flagged\_rate = 68.83\%}, mean score \texttt{-0.0242}).
+
+As plotted in Figure~\ref{fig:if_perf}, anomalous capture climbs monotonically as thermal deviations intensify: 5.00\% in normal \texttt{session\_03}, 22.42\% in gradual \texttt{session\_05} Zone~1 overheat (remaining low early in the normal ramp before crossing boundaries), 52.73\% in \texttt{session\_06} Zone~2 runaway, 74.55\% in actual ESP32 field log \texttt{session\_04}, 87.27\% in under-baked \texttt{session\_07}, and 87.88\% in noisy \texttt{session\_08} probe drift. This behavior confirms why rule limits and ML anomalies complement each other: gradual absolute overheats trigger hard rules first, whereas erratic noise and low-heat instability trigger Isolation Forest instantly.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=6pt,
+  bar width=20pt,
+  width=0.92\textwidth,
+  height=6.2cm,
+  ylabel={Anomaly Flagged Rate (\%)},
+  ylabel style={font=\small\sffamily, color=nitNavy},
+  symbolic x coords={Sess 03 (Normal), Sess 05 (Z1 Overheat), Sess 06 (Z2 Runaway), Sess 04 (ESP32 Field), Sess 07 (Low Heat), Sess 08 (Probe Drift)},
+  xtick=data,
+  x tick label style={font=\scriptsize\sffamily, rotate=18, anchor=east},
+  ymin=0, ymax=105,
+  ymajorgrids=true,
+  grid style={dashed, nitBorder},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\scriptsize\bfseries\sffamily, color=nitNavy, yshift=2pt},
+  axis lines*=left
+]
+\addplot[draw=nitTeal, fill=nitTeal!70] coordinates {
+  (Sess 03 (Normal), 5.00)
+  (Sess 05 (Z1 Overheat), 22.42)
+  (Sess 06 (Z2 Runaway), 52.73)
+  (Sess 04 (ESP32 Field), 74.55)
+  (Sess 07 (Low Heat), 87.27)
+  (Sess 08 (Probe Drift), 87.88)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Isolation Forest flagged anomaly rate across held-out normal (\texttt{session\_03}), fault, and ESP32 field (\texttt{session\_04}) runs (Overall ROC-AUC = \textbf{0.9482}).}
+\label{fig:if_perf}
+\end{figure}
+
+\section{Random Forest Evaluation (Supervised 5-Class Quality Classification)}
+
+Evaluated strictly across \textbf{unseen operating days (\texttt{day\_06..day\_08}, 900 samples)} after training on \texttt{day\_01..day\_05} (\texttt{1,500} samples), the Random Forest Classifier attains \textbf{99.67\% overall accuracy} and \textbf{0.9967 macro-F1} (versus \texttt{20.00\%} accuracy / \texttt{0.0667} macro-F1 for a single-class majority baseline). Table~\ref{tab:rf_metrics} presents per-class Precision, Recall, F1, and Support alongside the full $5\times 5$ confusion matrix, where only 3 boundary observations out of 900 sit between adjacent categories (\texttt{Slightly burnt} vs.\ \texttt{Good}/\texttt{Burnt}). Figure~\ref{fig:rf_importance} ranks all 10 learned feature importances: absolute Zone~1 (\texttt{23.79\%}), Zone~2 (\texttt{20.72\%}), and Zone~3 (\texttt{14.92\%}) temperatures dominate (59.43\% cumulative weight), followed by manual middle/upper gas valves (\texttt{18.32\%}), supply voltage (\texttt{8.56\%}), and thermal rates of change (\texttt{9.73\%}). This physically aligns with domain understanding: heat level in the first two baking belts directly sets browning, modulated by middle-valve adjustments and supply voltage sag.
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\caption{Unseen-day Random Forest per-class metrics (\texttt{day\_06..day\_08}, $N=900$).}
+\label{tab:rf_metrics}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Class} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Supp.} \\
+\midrule
+Good & 0.9945 & 1.0000 & 0.9972 & 180 \\
+Pale & 1.0000 & 1.0000 & 1.0000 & 180 \\
+Slightly burnt & 0.9944 & 0.9889 & 0.9916 & 180 \\
+Burnt & 0.9944 & 0.9944 & 0.9944 & 180 \\
+Dropped & 1.0000 & 1.0000 & 1.0000 & 180 \\
+\midrule
+\textbf{Macro / All} & \textbf{0.9967} & \textbf{0.9967} & \textbf{0.9967} & \textbf{900} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{$5\times 5$ Confusion matrix on unseen test days (rows = true, cols = predicted).}
+\label{tab:rf_cm}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{True $\backslash$ Pred} & \textbf{Good} & \textbf{Pale} & \textbf{Sl.B} & \textbf{Brnt} & \textbf{Drop} \\
+\midrule
+\textbf{Good} & \textbf{180} & 0 & 0 & 0 & 0 \\
+\textbf{Pale} & 0 & \textbf{180} & 0 & 0 & 0 \\
+\textbf{Sl.\ burnt} & 1 & 0 & \textbf{178} & 1 & 0 \\
+\textbf{Burnt} & 0 & 0 & 1 & \textbf{179} & 0 \\
+\textbf{Dropped} & 0 & 0 & 0 & 0 & \textbf{180} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  bar width=9pt,
+  width=0.86\textwidth,
+  height=6.2cm,
+  xlabel={Gini Feature Importance (\%)},
+  xlabel style={font=\small\sffamily, color=nitNavy},
+  symbolic y coords={
+    Zone 3 Rate,
+    Zone 1 Rate,
+    Lower Valve,
+    Zone 2 Rate,
+    Upper Valve,
+    Supply Voltage,
+    Middle Valve,
+    Zone 3 Temp,
+    Zone 2 Temp,
+    Zone 1 Temp
+  },
+  ytick=data,
+  y tick label style={font=\scriptsize\sffamily},
+  xmin=0, xmax=28,
+  xmajorgrids=true,
+  grid style={dashed, nitBorder},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\scriptsize\sffamily\bfseries, color=nitNavy, xshift=3pt},
+  axis lines*=left
+]
+\addplot[draw=nitBlue, fill=nitBlue!75] coordinates {
+  (1.95,Zone 3 Rate)
+  (3.80,Zone 1 Rate)
+  (3.96,Lower Valve)
+  (3.98,Zone 2 Rate)
+  (8.10,Upper Valve)
+  (8.56,Supply Voltage)
+  (10.22,Middle Valve)
+  (14.92,Zone 3 Temp)
+  (20.72,Zone 2 Temp)
+  (23.79,Zone 1 Temp)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Random Forest Gini feature importance distribution across all 10 thermal, valve, and voltage inputs.}
+\label{fig:rf_importance}
+\end{figure}
+
+\section{Live SCADA Web Dashboard Walkthrough (For Operators and Examiners)}
+
+Traditional data-science dashboards ask users to upload batch CSV spreadsheets before displaying output---an impractical barrier inside a fast-moving hostel mess kitchen. To serve both non-technical kitchen staff and academic reviewers, we built and deployed an industrial dark-theme SCADA web interface live on Railway (\url{https://chapati-dashboard-production.up.railway.app}). Its operator screen lets anyone check \textbf{one temperature reading at a time} (with quick preset buttons for \textit{Normal}, \textit{Too Cool (Pale)}, \textit{Getting Too Hot}, and \textit{Burning Risk} or direct Zone 1/2/3 entry and valve preset selection) and immediately updates every visual indicator without touching CSV files.
+
+\subsection{Normal Production Screen and Widget Guide}
+
+Figure~\ref{fig:dash_normal} presents the main SCADA screen under healthy operating conditions (\texttt{Zone 1 = 114.0$^\circ$C}, \texttt{Zone 2 = 45.0$^\circ$C}, \texttt{Zone 3 = 74.0$^\circ$C}). Every element on the screen serves an intuitive visual role:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Vertical Thermometers (Left Cards):} Display instantaneous Zone~1 and Zone~2 temperatures beside safe green-band tick marks and top red burning thresholds. When temperature is safe, mercury bars glow bright green (\texttt{Normal}).
+  \item \textbf{Circular ML Dials (Center-Left Cards):}
+  \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+    \item \textit{Chapati Quality Dial} (top ring) converts the Random Forest output into the leading quality label (\textbf{Good, 78\% Confidence}) paired with a 5-class probability bar chart on the right (\texttt{Chapati Quality Likelihood}).
+    \item \textit{Pattern Check Dial} (bottom ring) converts the Isolation Forest anomaly score into a human-friendly \textbf{Steady (82\% Stability)} index instead of abstract negative decision scores.
+  \end{itemize}
+  \item \textbf{Five Machine Status LED Lights:} Five color-coded bulbs (\texttt{Zone 1}, \texttt{Zone 2}, \texttt{Burn Guard}, \texttt{ML Pattern}, \texttt{Chapati}) turn glowing green (\texttt{Normal} / \texttt{SAFE} / \texttt{STEADY} / \texttt{Good}), amber (\texttt{Warning} / \texttt{CAUTION} / \texttt{Pale} / \texttt{Slightly burnt}), or flashing red (\texttt{BURNING ALERT} / \texttt{Burnt} / \texttt{Unusual}) for instant across-the-room visibility.
+  \item \textbf{Plain-Language Operator Tip:} A tinted action box beneath the bulbs translates ML and rule outputs into simple instructions (e.g., \textit{``Temperatures are steady inside the safe band --- chapatis should bake evenly.''}).
+  \item \textbf{Trend Plots, Session Stats \& Alert Feed:} Dual Plotly trend charts overlay shaded green safe bands and dashed red burning lines (\texttt{173$^\circ$C} / \texttt{158$^\circ$C}), accompanied by session min/max/mean summary tiles, recent warning cards, and a clean tabular reading log.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/dash_live_normal.png}
+  \caption{Live SCADA dashboard in \textbf{Live Single Reading} mode during normal steady heating (\texttt{Zone 1 = 114.0$^\circ$C}, \texttt{Zone 2 = 45.0$^\circ$C}), displaying green thermometers, \textit{Good (78\%)} RF prediction, \textit{Steady (82\%)} IF index, and five green LEDs.}
+  \label{fig:dash_normal}
+\end{figure}
+
+\subsection{Hazardous Excursions: Burning Alert vs.\ Low-Heat Pale Risk}
+
+Figure~\ref{fig:dash_scenarios} demonstrates how the visual language reacts dynamically to thermal hazards without technical jargon:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Burning Risk State (\texttt{Zone 1 = 182.0$^\circ$C}, \texttt{Zone 2 = 164.0$^\circ$C}, Left):} Both thermometers flood crimson red past their burning marks, \texttt{Burn Guard} turns bright red (\texttt{BURNING}), the Random Forest predicts \textbf{Burnt (99\% Confidence)}, Isolation Forest flags \textbf{Unusual (14\% Stability)}, urgent crimson Burning Alert cards appear in the feed, and the Operator Action box directs immediate reduction of Upper and Middle gas valves.
+  \item \textbf{Underheated Pale State (\texttt{Zone 1 = 62.0$^\circ$C}, \texttt{Zone 2 = 27.0$^\circ$C}, Right):} Even though Zone~2 (\texttt{27.0$^\circ$C}) remains technically inside its narrow provisional limit, Zone~1 is far below peak baking energy and the combined thermal state yields \textbf{Pale (69\% Confidence)} and \textbf{Unusual (14\% Stability)}, guiding the operator to turn up Upper and Middle gas valves to restore puffing and prevent raw centers.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/dash_live_burning.png}
+    \caption{Severe Overheat (\texttt{182$^\circ$C}/\texttt{164$^\circ$C}): Red thermometers, \textit{Burnt (99\%)}, \textit{Unusual (14\%)}, red \textit{Burn Guard} LED, urgent alerts.}
+    \label{fig:dash_burning}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/dash_live_pale.png}
+    \caption{Low-Heat State (\texttt{62$^\circ$C}/\texttt{27$^\circ$C}): Cool Zone~1 warning, \textit{Pale (69\%)}, \textit{Unusual (14\%)}, raise-flame tip.}
+    \label{fig:dash_pale}
+  \end{subfigure}
+  \caption{Contrast between live Burning Alert response (left) and Underheated Pale prediction (right).}
+  \label{fig:dash_scenarios}
+\end{figure}
+
+\subsection{Recorded Field Log Replay (\texttt{session\_04}) and Built-in Model Audit View}
+
+In the \textbf{Recorded Machine Sessions} tab (Figure~\ref{fig:dash_session04}), examiners and engineers can select any recorded dataset---starting by default with primary ESP32 run \texttt{session\_04 (1).csv}---and walk through time one reading at a time via \texttt{< Prev}, \texttt{Next >}, or the timeline slider. Notice how missing Zone~3 values appear transparently as \textit{``Not recorded''} in the Zone~3 log column while rule alerts (28 Burning Alerts, 112 Warnings) and ML diagnostics (\texttt{Slightly burnt}, \texttt{Unusual 20\% Stability} at step 165) remain fully functional. Finally, the \textbf{Model Report \& Machine Specs} tab (Figure~\ref{fig:dash_report}) presents benchmark KPI cards, hardware BOM, SPI pinouts, and safety governance directly inside the web application.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figures/dash_session04.png}
+  \caption{\textbf{Recorded Machine Sessions} tab replaying all 165 ESP32 readings from \texttt{session\_04 (1).csv}, highlighting Zone~2 overheating (\texttt{178.75$^\circ$C} peak) and clean \textit{``Not recorded''} Zone~3 display.}
+  \label{fig:dash_session04}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/dash_model_report.png}
+  \caption{\textbf{Model Report \& Machine Specs} tab surfacing live verified Isolation Forest ROC-AUC (\texttt{0.9482}), Random Forest accuracy (\texttt{99.67\%}), per-class test scores, and SS09 SLIM hardware architecture.}
+  \label{fig:dash_report}
+\end{figure}
+
+\section{Software Verification and Live Cloud Deployment Check}
+
+End-to-end engineering reliability was verified across both local automated testing and live production cloud infrastructure:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Automated Test Suite (\texttt{pytest}):} All \textbf{62 tests} across 4 test files\\({\small\texttt{test\_data\_and\_cpu.py}, \texttt{test\_alerts.py}, \texttt{test\_ml\_models.py}, \texttt{test\_dashboard.py}}) pass cleanly on macOS within the enforced $\le 2$ CPU-core execution wrapper, validating BOM bounds, threshold priority ordering, fault flags, Group/Unseen-Day ML evaluation metrics, and SCADA HTML/SVG gauge widgets.
+  \item \textbf{GitHub Repository:} Public source repository cleanly structured with reproducible training/build scripts and documentation at \url{https://github.com/Aman-28-tech/ss09-chapati-iot-monitoring}.
+  \item \textbf{Railway Cloud Production App:} Containerized Streamlit deployment running live at \url{https://chapati-dashboard-production.up.railway.app}, verified healthy via HTTP endpoint checks (\texttt{\_stcore/health}) and live Chromium rendering across all three tabs and operating modes.
+\end{itemize}
+
+% =================================================================
+% CHAPTER 6: CONCLUSION, LIMITATIONS & FUTURE SCOPE
+% =================================================================
+\chapter{CONCLUSION, LIMITATIONS AND FUTURE SCOPE}
+
+\section{Conclusion and Key Engineering Contributions}
+
+This work investigated inconsistent baking quality and a 20\% hourly output shortfall on the NIT Jalandhar hostel mess Sunshine Industries SS09 SLIM chapati-making machine and delivered a working, non-invasive IoT and Machine Learning solution ready for kitchen deployment:
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{Low-Cost Monitoring Hardware:} Engineered a three-zone Type-K + MAX6675 + ESP32 sensing architecture for \textbf{Rs\,3,035} core BOM (\textbf{Rs\,3,339} w/ 10\% contingency), completely decoupled from gas valves and mains circuits.
+  \item \textbf{Data-Linked Calibration:} Bridged time-stamped automatic thermocouple streams with manual valve, voltage, and 5-category chapati quality records, deriving quantitative Good-quality thermal bands ($108.03 \pm 14.67\,^\circ$C Upper, $43.00 \pm 6.91\,^\circ$C Middle, $73.95 \pm 8.65\,^\circ$C Lower).
+  \item \textbf{Dual Defense Against Thermal Drift:} Paired immediate deterministic safety thresholds (provisional normal and burning cutoffs with fault-safe sensor break guards) with an unsupervised \textbf{Isolation Forest} (\textbf{0.9482 ROC-AUC}) and supervised \textbf{Random Forest} (\textbf{99.67\% accuracy}, \textbf{0.9967 macro-F1}) trained within a strict $\le 2$ CPU-core budget.
+  \item \textbf{Operator-Ready Live SCADA Web App:} Shipped a non-technical, dark SCADA web dashboard live online featuring one-reading-at-a-time checking without CSV overhead, color-coded vertical thermometers, circular quality/stability dials, 5 traffic-light indicators, plain-English action guidance, and field log replay.
+\end{enumerate}
+
+\section{Acknowledged Limitations}
+
+To maintain strict scientific integrity, five boundaries of the present study are stated explicitly:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Metal Frame vs.\ Dough Temperature:} Thermocouples monitor stationary metal temperature immediately adjacent to the conveyor path---a reliable proxy for radiant/convective zone heat, not internal chapati core dough temperature.
+  \item \textbf{Zone~3 Field Channel Gap:} Primary ESP32 mess recording (\texttt{session\_04 (1).csv}) captured Zones~1 and~2 while Zone~3 remained unrecorded (\texttt{NaN}), requiring final multi-day field wiring of the third lower wire-mesh MAX6675 channel before deriving live three-zone empirical bounds on site.
+  \item \textbf{Fixed Conveyor Belt Speed:} Without variable-frequency mechanical modifications to the existing machine drive, operators can adjust heating solely via manual gas valves.
+  \item \textbf{Manual Quality Scoring Subjectivity:} Although mitigated via a shared reference photo card and paired scoring every 10 chapatis, manual classification retains human judgement variability.
+  \item \textbf{Single-Machine Scope:} All machine audits, thermal curves, and hourly output counts (\texttt{800/hr}) were obtained on a single SS09 SLIM unit under one hostel mess's ambient and LPG supply conditions.
+\end{enumerate}
+
+\section{Future Scope and Industrial Knowledge Transfer}
+
+Logical continuations of this project fall along four practical directions:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Full 3-Zone Continuous Mess Logging:} Complete physical wiring of Channel~3 (\texttt{GPIO16}) on the lower wire-mesh frame, capture multi-shift paired quality counts across breakfast/lunch/dinner, and replace provisional thresholds in \texttt{config.py} with updated site-specific $T \pm 2S$ bounds.
+  \item \textbf{Preventive Mechanical Bearing \& Vibration Monitoring:} Mount waterproof DS18B20 temperature sensors or ADXL345/MPU6050 accelerometers onto the exposed roller bearing housings (Figure~\ref{fig:bearings}) as an independent mechanical health alert module.
+  \item \textbf{Digital Panel Polling \& Speed Feasibility Study:} Investigate digital RS-485/communication ports on the front panel meters for zero-manual-entry calibration cross-checks and evaluate safe conveyor-speed variation with authorized maintenance staff.
+  \item \textbf{Industrial Machine-Tool Transfer:} Transfer the exact non-invasive sensing layout, missing-data/break-flag tolerance, $\le 2$-core ML pipeline, and SCADA reporting architecture directly to our team's industrial manufacturing equipment monitoring assignment at \textbf{Sharp Chucks and Machines Limited}.
+\end{enumerate}
+
+% =================================================================
+% REFERENCES
+% =================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{sunshine} Sunshine Industries, ``SS09 SLIM Automatic Chapati Making Machine,'' Manufacturer Product Brochure and Operating Specifications.
+\bibitem{max6675} Maxim Integrated, ``MAX6675: Cold-Junction-Compensated K-Thermocouple-to-Digital Converter ($0\,^\circ\text{C}$ to $+1024\,^\circ\text{C}$),'' Component Datasheet.
+\bibitem{esp32} Espressif Systems, ``ESP32 Series Datasheet and ESP32-WROOM-32 Technical Reference Manual,'' Espressif Documentation.
+\bibitem{arduino} Arduino Project, ``Arduino IDE SPI Communication and MAX6675 Thermocouple Library Documentation,'' \url{https://www.arduino.cc/}.
+\bibitem{streamlit} Streamlit Inc., ``Streamlit Interactive Data Web Application Framework Documentation,'' \url{https://docs.streamlit.io/}.
+\bibitem{sklearn} F.\ Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \textit{Journal of Machine Learning Research}, vol.\ 12, pp.\ 2825--2830, 2011.
+\bibitem{breiman} L.\ Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.\ 45, no.\ 1, pp.\ 5--32, 2001.
+\bibitem{iforest} F.\ T.\ Liu, K.\ M.\ Ting, and Z.-H.\ Zhou, ``Isolation Forest,'' in \textit{Proc.\ 8th IEEE International Conference on Data Mining (ICDM)}, pp.\ 413--422, 2008.
+\bibitem{internal} Department of Industrial and Production Engineering, NIT Jalandhar, ``Heater Temperature Monitoring System Proposal (04-11-2026); Weekly Machine Study Progress Report (27-10-2026); Sensor Selection, Hardware Plan and Budget Implementation Guide,'' Internal Project Records, 2026.
+\bibitem{repo} Amandeep, Anmol Choudhary, M.\ B.\ Areekkan, Henan Gafoor, and Plaksha Kapoor, ``SS09 SLIM IoT Temperature Monitoring \& SCADA Dashboard --- Source Code and Live Deployment,'' GitHub: \url{https://github.com/Aman-28-tech/ss09-chapati-iot-monitoring}; Live App: \url{https://chapati-dashboard-production.up.railway.app}, 2026.
+
+\end{thebibliography}
+
+\end{document}

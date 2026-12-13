@@ -1,0 +1,813 @@
+% =================================================================
+% SS09 SLIM IoT Temperature Monitoring Presentation (Beamer 16:9)
+% Dr. B. R. Ambedkar National Institute of Technology, Jalandhar
+% =================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+
+% -----------------------------------------------------------------
+% Cohesive Academic Navy / Slate / Teal Palette (matching NITJ sample)
+% -----------------------------------------------------------------
+\definecolor{ppNavy}{RGB}{19, 41, 75}
+\definecolor{ppBlue}{RGB}{29, 78, 137}
+\definecolor{ppLightBlue}{RGB}{234, 242, 252}
+\definecolor{ppTeal}{RGB}{22, 128, 108}
+\definecolor{ppLightTeal}{RGB}{232, 247, 243}
+\definecolor{ppOrange}{RGB}{204, 92, 32}
+\definecolor{ppLightOrange}{RGB}{254, 242, 232}
+\definecolor{ppSlate}{RGB}{51, 65, 85}
+\definecolor{ppMuted}{RGB}{100, 116, 139}
+\definecolor{ppCardBg}{RGB}{246, 248, 251}
+\definecolor{ppBorder}{RGB}{203, 213, 225}
+\definecolor{ppRed}{RGB}{185, 28, 28}
+\definecolor{ppLightRed}{RGB}{254, 242, 242}
+\definecolor{ppGreen}{RGB}{21, 128, 61}
+\definecolor{ppLightGreen}{RGB}{240, 253, 244}
+
+% -----------------------------------------------------------------
+% Beamer Theme Configuration
+% -----------------------------------------------------------------
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{itemize item}{fg=ppBlue}
+\setbeamercolor{itemize subitem}{fg=ppTeal}
+\setbeamercolor{normal text}{fg=ppSlate,bg=white}
+\setbeamercolor{structure}{fg=ppNavy}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+% Full-bleed two-line Frametitle Bar
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ppNavy] (current page.north west) rectangle ([yshift=-1.14cm]current page.north east);
+    \fill[ppTeal] ([yshift=-1.14cm]current page.north west) rectangle ([yshift=-1.20cm]current page.north east);
+    \node[anchor=west, inner sep=0pt] at ([xshift=0.55cm, yshift=-0.40cm]current page.north west)
+      {\large\bfseries\color{white}\insertframetitle};
+    \node[anchor=west, inner sep=0pt] at ([xshift=0.55cm, yshift=-0.86cm]current page.north west)
+      {\scriptsize\color{ppLightTeal}\insertframesubtitle};
+  \end{tikzpicture}%
+  \vspace*{1.06cm}%
+}
+
+% Custom Footline (hidden on [plain] title & thank-you slides)
+\setbeamercolor{footline}{fg=ppMuted,bg=white}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.32cm,dp=0.12cm]{footline}%
+    \leavevmode\hspace{0.55cm}%
+    \color{ppMuted}\scriptsize%
+    SS09 SLIM IoT Monitoring $|$ Dept.\ of IPE, NIT Jalandhar%
+    \hfill%
+    Supervisor: Dr.\ Ajay Gupta%
+    \hfill%
+    Slide \insertframenumber\ / \inserttotalframenumber%
+    \hspace{0.55cm}%
+  \end{beamercolorbox}%
+}
+
+\newcommand{\ppcard}[3]{%
+  \begingroup
+  \setlength{\fboxsep}{5pt}%
+  \setlength{\fboxrule}{0.6pt}%
+  \fcolorbox{ppBorder}{#1}{\begin{minipage}[t]{#2}#3\end{minipage}}%
+  \endgroup
+}
+
+\newcommand{\ppbox}[5]{%
+  \begingroup
+  \setlength{\fboxsep}{5pt}%
+  \setlength{\fboxrule}{0.75pt}%
+  \fcolorbox{#1}{#2}{\begin{minipage}[t][#3][t]{#4}#5\end{minipage}}%
+  \endgroup
+}
+
+\newcommand{\ppcardc}[4]{%
+  \begingroup
+  \setlength{\fboxsep}{5pt}%
+  \setlength{\fboxrule}{0.75pt}%
+  \fcolorbox{#1}{#2}{\begin{minipage}[t]{#3}#4\end{minipage}}%
+  \endgroup
+}
+
+\newcommand{\kpicard}[4]{%
+  \begingroup
+  \setlength{\fboxsep}{4pt}%
+  \setlength{\fboxrule}{0.85pt}%
+  \fcolorbox{#1}{#2}{%
+    \begin{minipage}[c][1.35cm][c]{3.12cm}
+      \centering
+      {\Large\bfseries\color{#1}#3}\\[3pt]
+      {\scriptsize\color{ppSlate}#4}%
+    \end{minipage}%
+  }%
+  \endgroup
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% =================================================================
+% SLIDE 1: TITLE SLIDE
+% =================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ppNavy] (current page.north west) rectangle ([xshift=4.25cm]current page.south west);
+  \fill[ppTeal] ([xshift=4.25cm]current page.north west) rectangle ([xshift=4.38cm]current page.south west);
+  \fill[ppCardBg] ([xshift=4.38cm]current page.north west) rectangle (current page.south east);
+\end{tikzpicture}
+
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{0.26\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \node[circle, fill=white, inner sep=4pt, draw=ppTeal, line width=1.2pt] {%
+      \includegraphics[width=2.40cm]{logo.png}%
+    };
+  \end{tikzpicture}
+  \vspace{0.28cm}
+
+  {\color{white}\small\bfseries Department of Industrial\\and Production Engineering}\\[0.15cm]
+  {\color{ppLightTeal}\scriptsize Dr.\ B.\ R.\ Ambedkar National\\Institute of Technology\\Jalandhar-144008, Punjab}\\[0.28cm]
+  {\color{ppBorder}\scriptsize B.Tech Major Project Presentation\\December, 2026}
+\end{column}
+
+\begin{column}{0.71\textwidth}
+  {\scriptsize\bfseries\color{ppTeal} IOT PROCESS MONITORING \& MACHINE LEARNING $|$ SS09 SLIM}
+  \vspace{0.12cm}
+
+  {\large\bfseries\color{ppNavy} IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine for Consistent Chapati Quality (Sunshine Industries SS09 SLIM)}
+  \vspace{0.22cm}
+
+  \ppcard{white}{9.25cm}{%
+    \begin{tabular}{@{}L{4.65cm} L{4.15cm}@{}}
+      {\scriptsize\color{ppMuted}\textbf{SUBMITTED BY}} & {\scriptsize\color{ppMuted}\textbf{UNDER THE SUPERVISION OF}} \\[3pt]
+      {\footnotesize\bfseries\color{ppNavy} Amandeep} {\scriptsize\color{ppSlate}(23113009)} & {\small\bfseries\color{ppNavy} Dr.\ Ajay Gupta} \\
+      {\footnotesize\bfseries\color{ppNavy} Anmol Choudhary} {\scriptsize\color{ppSlate}(23113011)} & {\scriptsize\color{ppSlate} Department of Industrial and} \\
+      {\footnotesize\bfseries\color{ppNavy} Mohammed Basil Areekkan} {\scriptsize\color{ppSlate}(22113044)} & {\scriptsize\color{ppSlate} Production Engineering} \\
+      {\footnotesize\bfseries\color{ppNavy} Henan Gafoor} {\scriptsize\color{ppSlate}(23113033)} & {\scriptsize\color{ppSlate} Dr.\ B.\ R.\ Ambedkar NIT Jalandhar} \\
+      {\footnotesize\bfseries\color{ppNavy} Plaksha Kapoor} {\scriptsize\color{ppSlate}(23113051)} & {\scriptsize\color{ppMuted} Period: July 2026 -- Dec 2026} \\
+    \end{tabular}
+  }
+  \vspace{0.16cm}
+
+  {\scriptsize\color{ppMuted} Live Dashboard: \texttt{https://chapati-dashboard-production.up.railway.app}\\
+  GitHub: \texttt{https://github.com/Aman-28-tech/ss09-chapati-iot-monitoring}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 2: TABLE OF CONTENTS / ROADMAP
+% =================================================================
+\begin{frame}{Presentation Roadmap}{From Mess Floor Problem to Live Machine Learning Dashboard (Slides 3--17)}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.485\textwidth}
+  \ppbox{ppBorder}{ppCardBg}{4.35cm}{6.85cm}{%
+    \textbf{\color{ppNavy}\small I. Problem, Hardware \& Alert Rules}\\[6pt]
+    \scriptsize
+    \begin{tabular}{@{}L{0.75cm} L{5.75cm}@{}}
+      \textbf{\color{ppTeal}03.} & \textbf{Executive Summary} --- Key Project KPIs \\[6pt]
+      \textbf{\color{ppTeal}04.} & \textbf{Mess Problem} --- SS09 SLIM Observations \\[6pt]
+      \textbf{\color{ppTeal}05.} & \textbf{Objectives \& Safety} --- Monitoring-Only Design \\[6pt]
+      \textbf{\color{ppTeal}06.} & \textbf{IoT Hardware} --- Thermocouples, MAX6675, ESP32 \\[6pt]
+      \textbf{\color{ppTeal}07.} & \textbf{Alert Rules} --- Zone 1 \& Zone 2 Safe Bands \\[6pt]
+      \textbf{\color{ppTeal}08.} & \textbf{Dual ML Pipeline} --- Isolation Forest + RF \\
+    \end{tabular}
+  }
+\end{column}
+
+\begin{column}{0.485\textwidth}
+  \ppbox{ppBorder}{ppCardBg}{4.35cm}{6.85cm}{%
+    \textbf{\color{ppNavy}\small II. Live SCADA UI, ML Results \& Deployment}\\[6pt]
+    \scriptsize
+    \begin{tabular}{@{}L{0.85cm} L{5.65cm}@{}}
+      \textbf{\color{ppBlue}09.} & \textbf{Dashboard Guide} --- Gauges, Dials \& LEDs \\[6pt]
+      \textbf{\color{ppBlue}10.} & \textbf{Single-Reading Check} --- Zero CSV Friction \\[6pt]
+      \textbf{\color{ppBlue}11.} & \textbf{Live Scenarios} --- Burning Risk vs.\ Pale Alert \\[6pt]
+      \textbf{\color{ppBlue}12.} & \textbf{Field Log Replay} --- Session 04 Analysis \\[6pt]
+      \textbf{\color{ppBlue}13--14.} & \textbf{ML Benchmarks} --- IF (0.948) \& RF (99.67\%) \\[6pt]
+      \textbf{\color{ppBlue}15--17.} & \textbf{Economics, Cloud Deploy \& Conclusions} \\
+    \end{tabular}
+  }
+\end{column}
+\end{columns}
+
+\vspace{0.25cm}
+\centering
+\ppcardc{ppBlue}{ppLightBlue}{13.8cm}{%
+  \centering\scriptsize\color{ppNavy}
+  \textbf{Core Contribution:} A Rs\,3,035 non-invasive IoT temperature logger paired with rule-based burning alerts, Isolation Forest anomaly detection, Random Forest 5-class chapati quality prediction, and an intuitive live SCADA web dashboard.
+}
+\end{frame}
+
+% =================================================================
+% SLIDE 3: EXECUTIVE SUMMARY & HEADLINE KPIS
+% =================================================================
+\begin{frame}{Executive Summary}{Bridging Manual Gas Heating and Consistent Chapati Quality}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.32\textwidth}
+  \ppbox{ppBlue}{ppLightBlue}{3.35cm}{4.3cm}{%
+    \textbf{\color{ppBlue}\small 1. Non-Invasive IoT Sensing}\\[4pt]
+    \scriptsize Type-K thermocouples + MAX6675 ADCs clamp onto the three conveyor zones without drilling or touching gas/mains circuits. An ESP32 logs temperatures every \textbf{5\,s} with timestamps and probe-fault flags.
+  }
+\end{column}
+\begin{column}{0.32\textwidth}
+  \ppbox{ppOrange}{ppLightOrange}{3.35cm}{4.3cm}{%
+    \textbf{\color{ppOrange}\small 2. Rules + Dual ML Engine}\\[4pt]
+    \scriptsize Rule-based checks enforce Zone 1/2 safe \& burning limits instantly, while \textbf{Isolation Forest} spots unusual thermal dynamics and \textbf{Random Forest} predicts 5 chapati quality classes (\textit{Good, Pale, Slightly burnt, Burnt, Dropped}).
+  }
+\end{column}
+\begin{column}{0.32\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{3.35cm}{4.3cm}{%
+    \textbf{\color{ppTeal}\small 3. Live SCADA Web Dashboard}\\[4pt]
+    \scriptsize Deployed live on Railway with thermometers, circular quality dials, status LEDs, trend charts, alert history, and \textbf{one-reading-at-a-time} operator entry requiring zero CSV uploads.
+  }
+\end{column}
+\end{columns}
+
+\vspace{0.30cm}
+\noindent\makebox[\textwidth][c]{%
+  \kpicard{ppBlue}{ppLightBlue}{Rs\,3,035}{Core Hardware Cost\\(Rs\,3,339 w/ 10\% Buff.)}\hspace{0.18cm}%
+  \kpicard{ppTeal}{ppLightTeal}{0.9482}{Isolation Forest AUC\\(Unseen Anomaly Eval)}\hspace{0.18cm}%
+  \kpicard{ppOrange}{ppLightOrange}{99.67\%}{Random Forest Acc.\\(0.9967 Macro-F1)}\hspace{0.18cm}%
+  \kpicard{ppNavy}{ppCardBg}{62 / 62}{Automated Tests Pass\\(2-Core Cap Verified)}
+}
+\end{frame}
+
+% =================================================================
+% SLIDE 4: PROBLEM STATEMENT & MESS OBSERVATIONS
+% =================================================================
+\begin{frame}{Problem Statement \& Mess Observations}{Why Manual Gas-Valve Control Causes Inconsistent Chapati Quality}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.51\textwidth}
+  \ppbox{ppRed}{ppLightRed}{1.65cm}{7.15cm}{%
+    \textbf{\color{ppRed}\small 1. No Temperature History or Warnings}\\[2pt]
+    \scriptsize The SS09 SLIM panel displays live numbers (\texttt{193} / \texttt{205}) but records nothing. Operators discover drift only after chapatis come out burnt or pale.
+  }\\[0.14cm]
+  \ppbox{ppOrange}{ppLightOrange}{1.65cm}{7.15cm}{%
+    \textbf{\color{ppOrange}\small 2. Manual Valves \& 20\% Output Shortfall}\\[2pt]
+    \scriptsize Three hand-turned LPG valves govern upper, middle, and lower zones (fixed conveyor speed). Dinner audits observed \textbf{$\sim$800 chapatis/hr} vs.\ \textbf{1,000 rated}, with burnt \& dropped waste on the floor.
+  }\\[0.14cm]
+  \ppbox{ppBlue}{ppLightBlue}{1.65cm}{7.15cm}{%
+    \textbf{\color{ppBlue}\small 3. Day-to-Day Operating Drift}\\[2pt]
+    \scriptsize Panel supply voltage varied from \textbf{227\,V to 243\,V} across a single week, shifting burner/belt behavior alongside operator changes and gas pressure drops.
+  }
+\end{column}
+
+\begin{column}{0.46\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=2.38cm,keepaspectratio]{figures/docx_fig_02.jpg}\\[2pt]
+  {\scriptsize\color{ppMuted} Open baking chamber: three stacked conveyors, gas burners, and burnt/dropped chapatis on floor.}\\[4pt]
+  \includegraphics[width=\textwidth,height=2.30cm,keepaspectratio]{figures/docx_fig_06.jpg}\\[2pt]
+  {\scriptsize\color{ppMuted} Control panel (\texttt{193}, \texttt{243\,V}, \texttt{205}) and three manual red gas valves.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 5: OBJECTIVES & MONITORING-ONLY PRINCIPLE
+% =================================================================
+\begin{frame}{Objectives \& Monitoring-Only Architecture}{Zero Machine Interference with Non-Invasive Thermocouple Sensing}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.51\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{4.95cm}{7.15cm}{%
+    \textbf{\color{ppTeal}\small Key Research \& Engineering Objectives}\\[4pt]
+    \scriptsize
+    \begin{enumerate}\setlength{\itemsep}{4.5pt}
+      \item Measure upper, middle, and lower heating zones every \textbf{5\,s} using low-cost Type-K probes + MAX6675 + ESP32.
+      \item Store time-stamped session CSVs with automatic sensor-fault flags (\texttt{OK} vs.\ disconnect/fault).
+      \item Join thermal logs with manual operating context (valve settings, supply voltage, machine state, quality counts).
+      \item Enforce provisional normal \& burning thresholds for immediate operator warnings.
+      \item Train \textbf{Isolation Forest} (anomaly patterns) and \textbf{Random Forest} (5-class quality prediction) within $\le 2$ CPU cores.
+      \item Deliver a clear, non-technical live SCADA dashboard online.
+    \end{enumerate}
+  }
+\end{column}
+
+\begin{column}{0.46\textwidth}
+  \ppbox{ppRed}{ppLightRed}{2.55cm}{6.45cm}{%
+    \textbf{\color{ppRed}\small Strict Safety Rule: Monitoring-Only}\\[2pt]
+    \fontsize{6.65}{8.1}\selectfont
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Zero Control:} Does \emph{not} actuate gas valves, heaters, relays, mains wiring, or conveyor motors.
+      \item \textbf{Zero Drilling:} Probes clamp flat onto frame metal with thermal paste and Kapton/aluminium tape.
+      \item \textbf{Fault Safe:} Disconnected probes trigger a fault warning---never a false ``Normal'' status.
+    \end{itemize}
+  }\\[0.12cm]
+  \ppbox{ppBlue}{ppLightBlue}{2.65cm}{6.45cm}{%
+    \textbf{\color{ppBlue}\small Why Type-K + MAX6675 Won Over IR}\\[2pt]
+    \fontsize{6.65}{8.1}\selectfont
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Shiny Steel Reflection:} Non-contact IR sensors (MLX90614) misread reflective stainless steel, steam, and flour dust.
+      \item \textbf{Wide Headroom:} MAX6675 spans \textbf{0--1024\,$^\circ$C} at \textbf{0.25\,$^\circ$C} digital resolution over SPI with built-in break detection.
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 6: HARDWARE & END-TO-END IOT ARCHITECTURE
+% =================================================================
+\begin{frame}{IoT Hardware \& Data Flow Architecture}{ESP32 DevKit V1 + Three MAX6675 Type-K Thermocouple Channels}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=4pt, draw=ppBlue, fill=ppLightBlue, text width=2.35cm, minimum height=1.18cm, align=center, font=\scriptsize, line width=0.8pt},
+  tealbox/.style={rectangle, rounded corners=4pt, draw=ppTeal, fill=ppLightTeal, text width=2.45cm, minimum height=1.18cm, align=center, font=\scriptsize, line width=0.8pt},
+  orgbox/.style={rectangle, rounded corners=4pt, draw=ppOrange, fill=ppLightOrange, text width=2.55cm, minimum height=1.18cm, align=center, font=\scriptsize, line width=0.8pt},
+  navybox/.style={rectangle, rounded corners=4pt, draw=ppNavy, fill=ppNavy, text width=2.55cm, minimum height=1.18cm, align=center, font=\scriptsize\color{white}, line width=0.8pt},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, color=ppSlate}
+]
+  \node[box] (sens) {\textbf{3$\times$ Type-K + MAX6675}\\Zones 1, 2, 3 (SPI)\\0.25\,$^\circ$C step};
+  \node[tealbox, right=0.32cm of sens] (esp) {\textbf{ESP32 DevKit V1}\\Reads every 5\,s\\NTP time + fault flag};
+  \node[box, right=0.32cm of esp] (csv) {\textbf{Python Ingestion}\\2.4\,GHz Wi-Fi $\rightarrow$ CSV\\Computes $\Delta T/\Delta t$};
+  \node[orgbox, right=0.32cm of csv] (ml) {\textbf{Rules + Dual ML}\\Limit Alerts + IF\\+ RF ($\le 2$ cores)};
+  \node[navybox, right=0.32cm of ml] (ui) {\textbf{Live SCADA UI}\\Streamlit + Plotly\\Railway Cloud};
+  \draw[arr] (sens) -- (esp);
+  \draw[arr] (esp) -- (csv);
+  \draw[arr] (csv) -- (ml);
+  \draw[arr] (ml) -- (ui);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.10cm}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+  \ppcardc{ppBorder}{ppCardBg}{6.75cm}{%
+    \textbf{\color{ppNavy}\scriptsize SPI Wiring Mapping (Shared Clock/Data, Separate CS)}\\[4pt]
+    \fontsize{6.9}{8.5}\selectfont
+    \begin{tabular}{@{}ll@{}}
+      \toprule
+      \textbf{Signal / Module} & \textbf{ESP32 Pin Connection} \\
+      \midrule
+      Power (All 3 MAX6675) & \texttt{VCC} $\rightarrow$ 3.3\,V, \texttt{GND} $\rightarrow$ GND \\
+      Shared SPI Bus & \texttt{SCK} $\rightarrow$ \texttt{GPIO18}, \texttt{SO} $\rightarrow$ \texttt{GPIO19} \\
+      Zone 1 (Upper Conveyor) & \texttt{CS1} $\rightarrow$ \texttt{GPIO5} \\
+      Zone 2 (Middle Conveyor) & \texttt{CS2} $\rightarrow$ \texttt{GPIO17} \\
+      Zone 3 (Lower Wire-Mesh) & \texttt{CS3} $\rightarrow$ \texttt{GPIO16} \\
+      \bottomrule
+    \end{tabular}
+  }
+\end{column}
+
+\begin{column}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=3.05cm,keepaspectratio]{figures/docx_fig_09.png}\\[3pt]
+  {\scriptsize\color{ppMuted} Non-invasive probe clamp mounting with thermal paste, Kapton/Al tape, and heat sleeving.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 7: RULE-BASED LIMITS & DUAL-LAYER PROTECTION
+% =================================================================
+\begin{frame}{Rule-Based Limits \& Alert Logic}{Why Deterministic Safety Thresholds and ML Work Together}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.55\textwidth}
+  \ppcardc{ppBlue}{ppLightBlue}{7.65cm}{%
+    \textbf{\color{ppNavy}\small Configured Provisional Temperature Limits}\\[4pt]
+    \fontsize{6.4}{8.0}\selectfont
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      \textbf{Heating Zone} & \textbf{Safe Normal Band} & \textbf{Warning Zone} & \textbf{Burning Alert} \\
+      \midrule
+      \textbf{Zone 1 (Upper)} & \texttt{39.5--135.5\,$^\circ$C} & $<39.5$ or $>135.5$ & $\ge \mathbf{173.0\,^\circ\text{C}}$ \\
+      \textbf{Zone 2 (Middle)} & \texttt{25.0--56.5\,$^\circ$C} & $<25.0$ or $>56.5$ & $\ge \mathbf{158.0\,^\circ\text{C}}$ \\
+      \bottomrule
+    \end{tabular}
+  }\\[0.18cm]
+  \ppbox{ppCardBg}{ppCardBg}{3.15cm}{7.65cm}{%
+    \textbf{\color{ppNavy}\small Alert Severity Hierarchy (Priority Order)}\\[2pt]
+    \fontsize{6.6}{8.0}\selectfont
+    \begin{itemize}\setlength{\itemsep}{2.2pt}
+      \item \textbf{\color{ppRed}Burning Alert (Level 3):} Temperature meets or exceeds the zone's burning threshold ($\ge 173\,^\circ\text{C}$ or $\ge 158\,^\circ\text{C}$). Urgent operator intervention required.
+      \item \textbf{\color{ppOrange}Warning (Level 2):} Temperature drops below normal minimum (pale risk), exceeds normal maximum (scorching risk), or sensor raises fault flag.
+      \item \textbf{\color{ppGreen}Normal (Level 1):} Both zones inside green operating bands and \texttt{status\_flags == OK}.
+    \end{itemize}
+  }
+\end{column}
+
+\begin{column}{0.42\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{5.05cm}{5.95cm}{%
+    \textbf{\color{ppTeal}\small Key Insight: Rules + ML Complement Each Other}\\[6pt]
+    \scriptsize
+    \begin{itemize}\setlength{\itemsep}{6pt}
+      \item \textbf{What Rules Catch Best:} Known, hard temperature boundaries (e.g., immediately alarming at $173\,^\circ\text{C}$ in Zone 1 or $158\,^\circ\text{C}$ in Zone 2) and explicit probe disconnects.
+      \item \textbf{What Isolation Forest Catches:} Subtle anomalies \emph{before} hard limits break---such as sudden spikes ($\Delta T/\Delta t$), frozen probe readings, or abnormal Zone 1 vs.\ Zone 2 heat imbalance.
+      \item \textbf{What Random Forest Adds:} Predicts the expected chapati outcome (\textit{Good, Pale, Slightly burnt, Burnt, Dropped}) by combining temperatures with valve positions and supply voltage.
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 8: DUAL MACHINE LEARNING METHODOLOGY
+% =================================================================
+\begin{frame}{Dual Machine Learning Pipeline ($\le 2$ CPU Cores)}{Unsupervised Thermal Anomaly Detection + Supervised Quality Classification}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.485\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{4.65cm}{6.85cm}{%
+    \textbf{\color{ppTeal}\small Model 1: Isolation Forest (Unsupervised)}\\[4pt]
+    \scriptsize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item \textbf{Purpose:} Flags unusual thermal patterns without needing chapati quality labels.
+      \item \textbf{Pipeline:} \texttt{StandardScaler} + \texttt{IsolationForest} (\texttt{n\_estimators=150}, \texttt{contamination=0.04}).
+      \item \textbf{9 Session-Aware Features:} Zone 1 \& 2 temps, temperature rates ($\Delta T/\Delta t$), absolute step changes, 6-reading rolling std.\ dev., and cross-zone difference ($T_1 - T_2$).
+      \item \textbf{Training Scope:} Calibrated strictly on 1,080 normal production rows (\texttt{cal\_01}--\texttt{cal\_06}); handles missing Zone 3 cleanly.
+    \end{itemize}
+  }
+\end{column}
+
+\begin{column}{0.485\textwidth}
+  \ppbox{ppBlue}{ppLightBlue}{4.65cm}{6.85cm}{%
+    \textbf{\color{ppBlue}\small Model 2: Random Forest (Supervised Quality)}\\[4pt]
+    \scriptsize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item \textbf{Purpose:} Predicts chapati outcome across \textbf{5 classes}: \textit{Good, Pale, Slightly burnt, Burnt, Dropped}.
+      \item \textbf{Classifier:} \texttt{RandomForestClassifier} (\texttt{150} trees, \texttt{max\_depth=14}, \texttt{balanced\_subsample}).
+      \item \textbf{10 Operating Features:} Zones 1, 2, 3 temperatures + their 3 rates of change ($\Delta T/\Delta t$) + 3 gas valve positions + supply voltage.
+      \item \textbf{Rigorous Split:} Trained on Days 1--5 (1,500 rows) and tested on \textbf{unseen Days 6--8} (900 rows).
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+
+\vspace{0.18cm}
+\centering
+\ppcardc{ppOrange}{ppLightOrange}{13.8cm}{%
+  \centering\scriptsize\color{ppSlate}
+  \textbf{Laptop Compute Governance:} Thread caps (\texttt{OMP/OPENBLAS/MKL/VECLIB/NUMEXPR/LOKY = 2}), \texttt{n\_jobs <= 2}, and \texttt{threadpoolctl(limits=2)} complete full training \& evaluation in \textbf{1.31\,s} on macOS.
+}
+\end{frame}
+
+% =================================================================
+% SLIDE 9: DASHBOARD WALKTHROUGH (NORMAL OPERATION)
+% =================================================================
+\begin{frame}{Live SCADA Dashboard Guide (Normal Operation)}{Visual Layout Designed for Instant Understanding by Non-Technical Operators}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.59\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=5.75cm,keepaspectratio]{figures/dash_live_normal.png}
+\end{column}
+
+\begin{column}{0.39\textwidth}
+  \ppbox{ppBorder}{ppCardBg}{5.75cm}{5.55cm}{%
+    \textbf{\color{ppNavy}\small What Every Widget Means}\\[2pt]
+    \fontsize{6.45}{7.8}\selectfont
+    \begin{enumerate}\setlength{\itemsep}{2pt}
+      \item \textbf{\color{ppGreen}Vertical Thermometers:} Live Zone 1 ($114.0\,^\circ\text{C}$) \& Zone 2 ($45.0\,^\circ\text{C}$) heat vs.\ safe \& burn marks.
+      \item \textbf{\color{ppBlue}Chapati Quality Dial:} Random Forest predicts \textbf{Good (78\%)} with color probability bars beside it.
+      \item \textbf{\color{ppTeal}Pattern Check Dial:} Isolation Forest shows \textbf{Steady (82\% Stability)}, confirming normal heating.
+      \item \textbf{\color{ppNavy}5 Status Lights:} Green/amber/red bulbs for Zone 1, Zone 2, Burn Guard, ML Pattern \& Chapati.
+      \item \textbf{\color{ppGreen}Operator Tip:} Plain action guide below lights (\textit{``chapatis should bake evenly''}).
+      \item \textbf{\color{ppSlate}Trend Charts \& Log:} Safe green band, red dashed burn line, min/max/avg stats \& readings table.
+    \end{enumerate}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 10: SINGLE-READING WORKFLOW (NO CSV NEEDED)
+% =================================================================
+\begin{frame}{One Reading at a Time: Non-Technical Operator Workflow}{Instant Rule Alerts and ML Quality Predictions Without Uploading CSV Files}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.485\textwidth}
+  \ppbox{ppBlue}{ppLightBlue}{4.85cm}{6.85cm}{%
+    \textbf{\color{ppNavy}\small How Single-Reading Entry Works}\\[5pt]
+    \scriptsize
+    \begin{enumerate}\setlength{\itemsep}{6pt}
+      \item \textbf{Type One Reading:} Enter Zone 1 ($^\circ\text{C}$), Zone 2 ($^\circ\text{C}$), and optional Zone 3 ($^\circ\text{C}$), plus choose \textbf{Gas Burner Level} (\textit{Low, Normal, High, Maximum Heat}).
+      \item \textbf{Instant Live Preview:} As soon as a number changes, thermometers, dials, LEDs, and plain-English operator guidance update automatically.
+      \item \textbf{Add \& Record Reading:} One click appends that point to the live trend graphs, alert feed, and summary table.
+      \item \textbf{Optional Context:} A collapsed panel lets technicians fine-tune individual gas valves or supply voltage, or disconnect Zone 3 with one checkbox.
+    \end{enumerate}
+  }
+\end{column}
+
+\begin{column}{0.485\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{2.45cm}{6.85cm}{%
+    \textbf{\color{ppTeal}\small Why Remove CSV Upload From Main View?}\\[4pt]
+    \scriptsize
+    Mess operators and viva examiners should not have to format and upload a CSV file just to test one temperature reading. Direct number boxes + 1-tap demo presets (\textit{Normal, Too Cool, Getting Too Hot, Burning Risk}) let anyone test the AI model in 2 seconds.
+  }\\[0.18cm]
+  \ppbox{ppOrange}{ppLightOrange}{2.22cm}{6.85cm}{%
+    \textbf{\color{ppOrange}\small Sequence-Aware Single-Point ML}\\[4pt]
+    \scriptsize
+    Each candidate reading is evaluated in context of the preceding readings in the live timeline---so Isolation Forest immediately detects sudden jumps ($\Delta T/\Delta t$) rather than treating points in isolation.
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 11: LIVE SCENARIOS — BURNING RISK VS. PALE
+% =================================================================
+\begin{frame}{Live Dashboard in Action: Burning Risk vs.\ Underheated States}{How Visual Gauges, LEDs, ML Models, and Operator Advice Respond Immediately}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{figures/dash_live_burning.png}\\[4pt]
+  \ppcardc{ppRed}{ppLightRed}{6.75cm}{%
+    \fontsize{6.8}{8.3}\selectfont
+    \textbf{\color{ppRed}Burning Risk ($182\,^\circ\text{C}$ / $164\,^\circ\text{C}$):} Red thermometers trigger \textbf{Burning Danger!}, RF predicts \textbf{Burnt (99\%)}, IF flags \textbf{Unusual (14\%)}, red \textbf{Burn Guard ALERT} lights up, orange diamonds mark anomalies on charts, and alert cards advise lowering gas immediately.
+  }
+\end{column}
+
+\begin{column}{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{figures/dash_live_pale.png}\\[4pt]
+  \ppcardc{ppOrange}{ppLightOrange}{6.75cm}{%
+    \fontsize{6.8}{8.3}\selectfont
+    \textbf{\color{ppOrange}Underheated ($62\,^\circ\text{C}$ / $27\,^\circ\text{C}$, Low Heat):} Even before crossing the lower hard alarm ($39.5\,^\circ\text{C}$ / $25\,^\circ\text{C}$), RF warns \textbf{Pale (69\%)} and IF catches the sudden cool drop (\textbf{Unusual, 14\%}), advising staff to open the gas valve slightly.
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 12: RECORDED SESSION 04 FIELD LOG ANALYSIS
+% =================================================================
+\begin{frame}{Recorded Field Log Analysis: \texttt{session\_04 (1).csv}}{Step-by-Step Replay of 165 ESP32 Readings with Unrecorded Zone 3}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.585\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=5.75cm,keepaspectratio]{figures/dash_session04.png}
+\end{column}
+
+\begin{column}{0.395\textwidth}
+  \ppbox{ppBorder}{ppCardBg}{5.75cm}{5.6cm}{%
+    \textbf{\color{ppNavy}\small Session 04 Empirical Findings}\\[3pt]
+    \fontsize{6.55}{8.0}\selectfont
+    \begin{itemize}\setlength{\itemsep}{3pt}
+      \item \textbf{Dataset Span:} \textbf{165 readings} over \textbf{840\,s} (5\,s median interval), \texttt{status\_flags = OK}.
+      \item \textbf{Zone 1 (Upper):} Range \textbf{15.50--153.25\,$^\circ$C} (mean \textbf{139.45\,$^\circ$C}); \textbf{137 warnings} (1 low, 136 high), 0 burning alerts.
+      \item \textbf{Zone 2 (Middle):} Range \textbf{25.00--178.75\,$^\circ$C} (mean \textbf{93.84\,$^\circ$C}); \textbf{104 warnings} + \textbf{28 burning alerts} ($\ge 158\,^\circ$C).
+      \item \textbf{Missing Zone 3:} Displays \textit{``Not recorded''} cleanly without errors while RF \& IF stay active.
+      \item \textbf{ML Diagnostics:} Isolation Forest flagged \textbf{123/165 readings (74.55\%)} during the overheat excursion; \texttt{< Prev} / \texttt{Next >} replay steps one point at a time.
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 13: ML EVALUATION 1 — ISOLATION FOREST
+% =================================================================
+\begin{frame}{ML Results 1: Isolation Forest (Thermal Anomaly Detection)}{Clear Separation Between Calibrated Normal Production and Thermal Fault Regimes}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.51\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+    ybar,
+    width=7.1cm, height=5.0cm,
+    bar width=14pt,
+    ylabel={Flagged Anomaly Rate (\%)},
+    ymin=0, ymax=105,
+    symbolic x coords={Sess 03, Sess 05, Sess 06, Sess 07, Sess 08, Sess 04},
+    xtick=data,
+    x tick label style={font=\scriptsize, rotate=18, anchor=east},
+    y tick label style={font=\scriptsize},
+    ylabel style={font=\scriptsize},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, color=ppNavy},
+    grid=major,
+    grid style={dashed, ppBorder},
+    title={\scriptsize\bfseries Flagged Anomaly Rate Across Operating Sessions},
+  ]
+    \addplot[fill=ppTeal, draw=ppNavy] coordinates {
+      (Sess 03, 5.0)
+      (Sess 05, 22.4)
+      (Sess 06, 52.7)
+      (Sess 07, 87.3)
+      (Sess 08, 87.9)
+      (Sess 04, 74.6)
+    };
+  \end{axis}
+  \end{tikzpicture}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+  \ppcardc{ppTeal}{ppLightTeal}{6.55cm}{%
+    \textbf{\color{ppTeal}\small Held-Out Anomaly Separation Metrics}\\[4pt]
+    \fontsize{7.0}{8.6}\selectfont
+    \begin{tabular}{@{}lr@{}}
+      \toprule
+      \textbf{Metric} & \textbf{Observed Value} \\
+      \midrule
+      Held-Out ROC-AUC & \textbf{0.9482} \\
+      Normal Flagged Rate (True Normal) & \textbf{3.75\%} \\
+      Anomalous Regimes Flagged Rate & \textbf{68.83\%} \\
+      Normal Mean Decision Score & \textbf{+0.1629} \\
+      Anomalous Mean Decision Score & \textbf{$-$0.0242} \\
+      \bottomrule
+    \end{tabular}
+  }\\[0.16cm]
+  \ppcardc{ppCardBg}{ppCardBg}{6.55cm}{%
+    \textbf{\color{ppNavy}\scriptsize Per-Session Breakdown (Held-Out + Field)}\\[3pt]
+    \fontsize{6.6}{8.0}\selectfont
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Session 03 (Normal Evening):} Only 5.00\% flagged (\texttt{+0.1685} score).
+      \item \textbf{Sessions 05--06 (Z1/Z2 Overheat):} 22.42\% and 52.73\% flagged.
+      \item \textbf{Sessions 07--08 (Underbaked / Probe Drift):} 87.27\% and 87.88\% flagged (\texttt{-0.0817} score).
+      \item \textbf{Session 04 (Field ESP32):} 123/165 (74.55\%) flagged (\texttt{-0.0343}).
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 14: ML EVALUATION 2 — RANDOM FOREST QUALITY CLASSIFIER
+% =================================================================
+\begin{frame}{ML Results 2: Random Forest (Chapati Quality Prediction)}{99.67\% Accuracy and 0.9967 Macro-F1 Across Unseen Operating Days}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.51\textwidth}
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+    xbar,
+    width=6.8cm, height=5.15cm,
+    bar width=8pt,
+    xlabel={Feature Importance (\%)},
+    xmin=0, xmax=29,
+    symbolic y coords={Z3 Rate, Z1 Rate, Lower Valve, Z2 Rate, Upper Valve, Voltage, Middle Valve, Z3 Temp, Z2 Temp, Z1 Temp},
+    ytick=data,
+    y tick label style={font=\scriptsize},
+    x tick label style={font=\scriptsize},
+    xlabel style={font=\scriptsize},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, color=ppNavy},
+    grid=major,
+    grid style={dashed, ppBorder},
+    title={\scriptsize\bfseries Random Forest Feature Importances (\%)},
+  ]
+    \addplot[fill=ppBlue, draw=ppNavy] coordinates {
+      (1.9,Z3 Rate) (3.8,Z1 Rate) (4.0,Lower Valve) (4.0,Z2 Rate)
+      (8.1,Upper Valve) (8.6,Voltage) (10.2,Middle Valve)
+      (14.9,Z3 Temp) (20.7,Z2 Temp) (23.8,Z1 Temp)
+    };
+  \end{axis}
+  \end{tikzpicture}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+  \ppcardc{ppBlue}{ppLightBlue}{6.55cm}{%
+    \textbf{\color{ppBlue}\small Unseen-Day Evaluation (Days 1--5 $\rightarrow$ 6--8)}\\[4pt]
+    \fontsize{6.6}{8.2}\selectfont
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      \textbf{Quality Class} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Supp.} \\
+      \midrule
+      Good & 0.9945 & 1.0000 & 0.9972 & 180 \\
+      Pale & 1.0000 & 1.0000 & 1.0000 & 180 \\
+      Slightly burnt & 0.9944 & 0.9889 & 0.9916 & 180 \\
+      Burnt & 0.9944 & 0.9944 & 0.9944 & 180 \\
+      Dropped & 1.0000 & 1.0000 & 1.0000 & 180 \\
+      \midrule
+      \textbf{Overall (N=900)} & \multicolumn{3}{c}{\textbf{Acc: 99.67\% $|$ Macro-F1: 0.9967}} & 900 \\
+      \bottomrule
+    \end{tabular}
+  }\\[0.16cm]
+  \ppcardc{ppOrange}{ppLightOrange}{6.55cm}{%
+    \fontsize{6.9}{8.4}\selectfont
+    \textbf{\color{ppOrange}Baseline Comparison \& Domain Alignment:} Surpasses majority-class baseline (\textbf{20.0\%} accuracy / \textbf{0.0667} macro-F1) by \textbf{+79.67\%}. Zone temperatures dominate (\textbf{59.4\%} combined), followed by middle/upper gas valves (\textbf{18.3\%}) and supply voltage (\textbf{8.6\%}).
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 15: ECONOMICS, CLOUD DEPLOYMENT & VERIFICATION
+% =================================================================
+\begin{frame}{Economic Feasibility, Cloud Deployment \& Verification}{Low-Cost Prototype Packaged with Reproducible Tests and Live Web Access}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=3.05cm,keepaspectratio]{figures/docx_fig_14.png}\\[4pt]
+  \ppcardc{ppCardBg}{ppCardBg}{6.8cm}{%
+    \fontsize{6.8}{8.3}\selectfont
+    \textbf{\color{ppNavy}Economic Payback (SS09 SLIM Mess Context):}\\
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item Core prototype: \textbf{Rs\,3,035} (\textbf{Rs\,3,339} with 10\% contingency; optional fibreglass probes + microSD = Rs\,4,879).
+      \item At 800 chapatis/hr, each chapati uses $\sim$2.8--3.1\,g LPG and $\sim$3.5\,Wh electricity; cutting burnt/dropped waste pays back hardware within hours of production.
+    \end{itemize}
+  }
+\end{column}
+
+\begin{column}{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=3.05cm,keepaspectratio]{figures/dash_model_report.png}\\[4pt]
+  \ppcardc{ppTeal}{ppLightTeal}{6.8cm}{%
+    \fontsize{6.8}{8.3}\selectfont
+    \textbf{\color{ppTeal}Production Deployment \& Automated QA:}\\
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Containerized Cloud App:} Python 3.13 Docker on Railway (\texttt{chapati-dashboard-production.up.railway.app}), healthcheck \texttt{/\_stcore/health} \texttt{200 OK}, WebSocket verified (\texttt{0} exceptions).
+      \item \textbf{Test Suite:} \textbf{62/62} \texttt{pytest} checks pass (CPU limits $\le 2$ cores, alert boundaries, ML inference, and Streamlit \texttt{AppTest}).
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 16: CONCLUSION, LIMITATIONS & FUTURE SCOPE
+% =================================================================
+\begin{frame}{Conclusion, Limitations \& Future Scope}{Research Synthesis, Honest System Boundaries, and Industrial Transfer}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.32\textwidth}
+  \ppbox{ppTeal}{ppLightTeal}{5.40cm}{4.3cm}{%
+    \textbf{\color{ppTeal}\small Key Conclusions}\\[4pt]
+    \fontsize{6.75}{8.25}\selectfont
+    \begin{itemize}\setlength{\itemsep}{3.5pt}
+      \item Delivered a complete, monitoring-only IoT pipeline for the SS09 SLIM chapati machine for \textbf{Rs\,3,035}.
+      \item Paired hard rule-based thermal boundaries with \textbf{Isolation Forest} (0.9482 AUC) and \textbf{Random Forest} (99.67\% acc., 0.9967 macro-F1).
+      \item Deployed an operator-friendly dark SCADA dashboard online with one-reading-at-a-time checking and zero CSV friction.
+    \end{itemize}
+  }
+\end{column}
+
+\begin{column}{0.32\textwidth}
+  \ppbox{ppOrange}{ppLightOrange}{5.40cm}{4.3cm}{%
+    \textbf{\color{ppOrange}\small Acknowledged Limitations}\\[4pt]
+    \fontsize{6.75}{8.25}\selectfont
+    \begin{itemize}\setlength{\itemsep}{3.5pt}
+      \item \textbf{Metal vs.\ Dough Temp:} Probes measure heated conveyor frame metal adjacent to baking chapatis, not internal chapati dough temperature.
+      \item \textbf{Zone 3 Field Gap:} Primary ESP32 field recording (\texttt{session\_04}) populated Zones 1--2 while Zone 3 awaits third-channel wiring.
+      \item \textbf{Fixed Conveyor Speed:} Belt speed cannot be adjusted without hardware modification; monitoring remains strictly advisory.
+    \end{itemize}
+  }
+\end{column}
+
+\begin{column}{0.32\textwidth}
+  \ppbox{ppBlue}{ppLightBlue}{5.40cm}{4.3cm}{%
+    \textbf{\color{ppBlue}\small Future Scope}\\[4pt]
+    \fontsize{6.75}{8.25}\selectfont
+    \begin{itemize}\setlength{\itemsep}{3.5pt}
+      \item \textbf{Full 3-Zone Field Collection:} Connect Zone 3 lower wire-mesh probe and collect multi-day scored chapati batches for live threshold refinement.
+      \item \textbf{Bearing \& Vibration Health:} Add DS18B20/ADXL345 monitoring on roller housings as a separate preventive maintenance module.
+      \item \textbf{Industrial Transfer:} Apply the exact logging, calibration, and ML pipeline to industrial machine-tool monitoring workflows.
+    \end{itemize}
+  }
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 17: THANK YOU SLIDE
+% =================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ppNavy] (current page.north west) rectangle (current page.south east);
+  \fill[ppTeal] (current page.south west) rectangle ([yshift=0.22cm]current page.south east);
+  \fill[ppTeal] (current page.north west) rectangle ([yshift=-0.12cm]current page.north east);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace{0.18cm}
+  \begin{tikzpicture}
+    \node[circle, fill=white, inner sep=3pt, draw=ppTeal, line width=1pt] {%
+      \includegraphics[width=1.65cm]{logo.png}%
+    };
+  \end{tikzpicture}
+  \vspace{0.20cm}
+
+  {\Huge\bfseries\color{white} Thank You}\\[0.15cm]
+  {\large\color{ppLightTeal} Questions \& Live Demonstration}\\[0.26cm]
+
+  \ppcardc{ppTeal}{ppBlue!35!ppNavy}{12.2cm}{%
+    \centering
+    {\small\bfseries\color{white} IoT-Based Temperature Monitoring of the Mess Chapati-Making Machine for Consistent Chapati Quality (Sunshine Industries SS09 SLIM)}\\[6pt]
+    {\scriptsize\color{ppLightBlue} Amandeep (23113009) $\cdot$ Anmol Choudhary (23113011) $\cdot$ Mohammed Basil Areekkan (22113044)}\\
+    {\scriptsize\color{ppLightBlue} Henan Gafoor (23113033) $\cdot$ Plaksha Kapoor (23113051)}\\[4pt]
+    {\footnotesize\color{ppLightTeal} Supervisor: Dr.\ Ajay Gupta \quad$|$\quad Dept.\ of Industrial \& Production Engineering, NIT Jalandhar}\\[6pt]
+    {\scriptsize\color{white} Live Dashboard: \texttt{https://chapati-dashboard-production.up.railway.app}}\\
+    {\scriptsize\color{white} GitHub: \texttt{https://github.com/Aman-28-tech/ss09-chapati-iot-monitoring}}
+  }
+\end{center}
+\end{frame}
+
+\end{document}
